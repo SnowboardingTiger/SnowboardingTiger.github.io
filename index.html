@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dr. Tobias Deacon</title>
+  <meta name="description" content="Dr. Tobias Deacon: scientific achievements and creative work.">
+  <meta name="theme-color" content="#050816">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 57 17.5v29L32 61 7 46.5v-29z' fill='%23050816' stroke='%232f6bff' stroke-width='4'/%3E%3Cpath d='M32 14v36' stroke='%23ffc83d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;600;700&family=Outfit:wght@400;500;600&family=Azeret+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="honeycomb" aria-hidden="true"></div>
+  <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" data-bind="name"></a>
+    <nav class="nav mono">
+      <a href="#work">Work</a>
+      <a href="#about" id="nav-about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow mono"><span class="dot"></span><span data-bind="role"></span></p>
+      <h1 class="display">Things I'm <em>building</em>,<br>wound into a spiral.</h1>
+      <p class="lede" data-bind="intro"></p>
+    </section>
+
+    <section id="work" class="work" aria-label="Projects">
+      <div class="stage" id="stage">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="cats mono" id="cats" role="group" aria-label="Category"></div>
+        <div class="scene" id="scene">
+          <div class="helix" id="helix">
+            <div class="beam" id="beam" aria-hidden="true">
+              <div class="beam-haze"></div>
+              <div class="beam-streaks"></div>
+              <div class="beam-glow"></div>
+              <div class="beam-core"></div>
+              <div class="motes" id="motes"></div>
+            </div>
+            <div class="ring" id="ring" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="hud" aria-live="polite">
+          <p class="hud-count mono"><span id="hud-index">01</span><span class="sep">/</span><span id="hud-total">01</span></p>
+          <h2 class="hud-title" id="hud-title">&nbsp;</h2>
+          <p class="hud-meta mono" id="hud-meta">&nbsp;</p>
+          <button class="btn" id="hud-open" type="button">Open <span aria-hidden="true">→</span></button>
+        </div>
+
+        <ol class="rail" id="rail" aria-label="Jump to project"></ol>
+      </div>
+    </section>
+
+    <section id="about" class="about">
+      <p class="section-label mono">About</p>
+      <p class="statement" data-bind="about"></p>
+    </section>
+
+    <section id="contact" class="contact">
+      <p class="section-label mono">Contact</p>
+      <a class="mailto" id="mailto" href="#">Say hello <span aria-hidden="true">→</span></a>
+      <p class="email mono" id="email"></p>
+      <ul class="links mono" id="links"></ul>
+    </section>
+  </main>
+
+  <dialog class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="detail-inner">
+      <button class="close mono" id="detail-close" type="button" aria-label="Close">Close ✕</button>
+      <div class="detail-art" id="detail-art"></div>
+      <div class="detail-body">
+        <p class="mono detail-kicker" id="detail-kicker"></p>
+        <h3 class="detail-title" id="detail-title"></h3>
+        <p class="detail-blurb" id="detail-blurb"></p>
+        <ul class="tags mono" id="detail-tags"></ul>
+        <a class="btn" id="detail-link" href="#" target="_blank" rel="noopener">Visit <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="projects.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
