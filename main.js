@@ -16,8 +16,9 @@
   document.querySelectorAll("[data-bind]").forEach((el) => {
     const v = SITE[el.dataset.bind];
     if (v) el.textContent = v;
+    else if (el.classList.contains("lede")) el.hidden = true; // empty optional line
   });
-  if (SITE.name) document.title = SITE.name;
+  if (SITE.name) document.title = `${SITE.headline || "Portfolio of"} ${SITE.nickname || SITE.name} | ${SITE.name}`;
   if (!SITE.about) { $("#about").hidden = true; $("#nav-about").hidden = true; }
   if (SITE.email) {
     $("#mailto").href = `mailto:${SITE.email}`;

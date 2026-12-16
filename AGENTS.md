@@ -1,7 +1,7 @@
 # Guide for agents editing this site
 
 Personal portfolio of **Dr. Tobias Deacon**, published with GitHub Pages.
-It is a single page: a 3D hexagonal spiral of project cards around a glowing light beam.
+It is a single page: a "Portfolio of Toby" headline, then a 3D hexagonal spiral of project cards around a glowing light beam.
 The cards are split into two categories, **Scientific Achievements** and **Creative Work**.
 
 Plain HTML, CSS and JavaScript. There are no libraries, no build step and no package.json.

@@ -6,8 +6,12 @@
 
 window.SITE = {
   name: "Dr. Tobias Deacon",
+  // Big headline on the first screen: "<headline> <nickname>"
+  headline: "Portfolio of",
+  nickname: "Toby",
   role: "Scientific achievements & creative work",
-  intro: "Scroll to spin through the spiral. Tap a category to filter it.",
+  // Optional line under the headline. Leave "" to hide it.
+  intro: "",
   email: "tobiasdeacon13@gmail.com",
 
   // Optional. Leave "" to hide the About section and its menu link.

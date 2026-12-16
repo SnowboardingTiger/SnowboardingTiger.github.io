@@ -114,8 +114,10 @@ main { position: relative; z-index: 1; }
 .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0 0 28px; }
 .dot { width: 9px; height: 10px; clip-path: var(--hex-pointy); background: var(--sun); animation: pulse 2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
-.display { font-size: clamp(42px, 7.6vw, 125px); line-height: .95; margin: 0; max-width: 15ch; }
+.display { font-size: clamp(96px, 21vw, 330px); line-height: .84; margin: 0; }
+.display > span { display: block; font-size: .2em; letter-spacing: .04em; line-height: 1; margin: 0 0 .35em .06em; color: var(--fg); }
 .display em {
+  display: inline-block; padding-right: .04em;
   font-style: normal;
   background: linear-gradient(90deg, var(--blue), var(--violet) 70%, var(--sun));
   -webkit-background-clip: text; background-clip: text; color: transparent;
