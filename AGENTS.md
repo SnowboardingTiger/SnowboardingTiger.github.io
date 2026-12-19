@@ -40,6 +40,7 @@ media: [
     caption: "Tested to ASTM F726." },
   { type: "image", name: "Making it", src: "assets/figures/aerogel-route.webp", alt: "...", caption: "..." },
   { type: "video", name: "Film", src: "assets/films/earbuds.mp4", poster: "assets/films/earbuds.webp" },
+  { type: "embed", name: "Listen", src: "https://open.spotify.com/embed/..." },  // never put an embed first: it must load only on a click
 ]
 ```
 

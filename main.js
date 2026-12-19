@@ -19,6 +19,11 @@
     else if (el.classList.contains("lede")) el.hidden = true; // empty optional line
   });
   if (SITE.name) document.title = `${SITE.headline || "Portfolio of"} ${SITE.nickname || SITE.name} | ${SITE.name}`;
+  if (SITE.photo) {
+    const img = $("#portrait-img");
+    img.src = SITE.photo; img.alt = SITE.name || "Portrait";
+    $("#portrait").hidden = false;
+  }
   if (!SITE.about) { $("#about").hidden = true; $("#nav-about").hidden = true; }
   if (SITE.email) {
     $("#mailto").href = `mailto:${SITE.email}`;
@@ -153,6 +158,11 @@
       const v = document.createElement("video");
       v.src = m.src; v.poster = m.poster || ""; v.controls = true; v.playsInline = true; v.preload = "none";
       view.append(v);
+    } else if (m.type === "embed") {
+      const f = document.createElement("iframe");
+      f.src = m.src; f.title = m.name + ": " + $("#detail-title").textContent;
+      f.allow = "encrypted-media; clipboard-write; fullscreen"; f.referrerPolicy = "strict-origin-when-cross-origin";
+      view.append(f);
     } else if (m.type === "chart") {
       window.drawChart(view, m);
     } else if (m.type === "model") {
@@ -195,6 +205,7 @@
     const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
     fill("#detail-stats", it.stats, ([v, l]) => { const d = document.createElement("div"); d.append(node("dt", v), node("dd", l)); return d; });
     fill("#detail-points", it.points, (t) => node("li", t));
+    fill("#detail-list", it.list, ({ label, url }) => { const li = document.createElement("li"), a = node("a", label); a.href = url; a.target = "_blank"; a.rel = "noopener"; li.append(a); return li; });
     fill("#detail-tags", (it.tags || []).slice(0, 5), (t) => node("li", t));
     const all = [...(it.link && it.link !== "#" ? [{ label: "Visit", url: it.link }] : []), ...(it.links || [])];
     fill("#detail-links", all, ({ label, url }) => { const a = node("a", label + " ↗"); a.className = "btn"; a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; });

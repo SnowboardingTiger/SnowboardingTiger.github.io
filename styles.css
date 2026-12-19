@@ -106,7 +106,14 @@ main { position: relative; z-index: 1; }
 /* =====================================================================
    HERO
    ===================================================================== */
+.portrait { /* hexagon frame with a thin gradient edge and a soft glow */
+  position: absolute; right: var(--pad); bottom: 84px; width: clamp(200px, 27vw, 410px); aspect-ratio: .873;
+  filter: drop-shadow(0 18px 50px rgba(var(--blue-rgb), .35));
+}
+.portrait::before { content: ""; position: absolute; inset: 0; clip-path: var(--hex-pointy); background: linear-gradient(160deg, var(--blue), var(--violet) 65%, var(--sun)); }
+.portrait img { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: cover; clip-path: var(--hex-pointy); }
 .hero {
+  position: relative;
   min-height: 100svh;
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: 120px var(--pad) 72px;
@@ -390,7 +397,7 @@ main { position: relative; z-index: 1; }
 .enlarged .view .zoom { cursor: zoom-out; }
 .enlarged .view.is-image img { height: auto; max-height: calc(100svh - 190px); }
 .view.is-image img { width: 100%; height: 100%; max-height: 66svh; object-fit: contain; padding: 14px; display: block; }
-.view.is-video video { width: 100%; height: 100%; max-height: 66svh; object-fit: contain; background: #04061a; }
+.view.is-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #04061a; }
 .view.is-chart { padding: 10px 14px; }
 .view.is-chart svg { width: 100%; height: 100%; max-height: 62svh; overflow: visible; }
 .view .wait { color: var(--muted); }
@@ -414,6 +421,7 @@ main { position: relative; z-index: 1; }
 .chips button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .why { margin: 0; min-height: 1.5em; font-size: 14px; color: #c9cbe8; }
 .media-cap { margin: 0; padding: 12px 18px 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.media-cap:has(+ .media-tabs[hidden]) { padding-bottom: 16px; }
 .media-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 18px 18px; margin-top: auto; }
 .media-tabs button { font: inherit; letter-spacing: inherit; text-transform: inherit; }
 .media-tabs button[aria-pressed="true"] { border-color: var(--sun); color: var(--fg); }
@@ -423,6 +431,12 @@ main { position: relative; z-index: 1; }
 .points { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; color: #c9cbe8; }
 .points li { padding-left: 18px; position: relative; }
 .points li::before { content: ""; position: absolute; left: 0; top: .48em; width: 7px; height: 8px; clip-path: var(--hex-pointy); background: var(--cat-color, var(--blue)); }
+.view.is-embed iframe { width: calc(100% - 28px); height: calc(100% - 28px); border: 0; border-radius: 12px; }
+.track-list { margin: 0; padding: 0; list-style: none; counter-reset: t; width: 100%; font-size: 15px; line-height: 1.4; }
+.track-list li { counter-increment: t; border-top: 1px solid var(--line); }
+.track-list a { display: grid; grid-template-columns: 2.2em 1fr; padding: 8px 0; text-decoration: none; transition: color .2s; }
+.track-list a::before { content: counter(t); color: var(--muted); }
+.track-list a:hover { color: var(--sun); }
 .detail-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .detail-kicker { color: var(--muted); margin: 0; display: flex; align-items: center; gap: 8px; }
 .detail-kicker::before { content: ""; width: 8px; height: 9px; clip-path: var(--hex-pointy); background: var(--cat-color, var(--blue)); }
@@ -440,6 +454,8 @@ main { position: relative; z-index: 1; }
 @media (max-width: 760px) {
   .nav { gap: 14px; }
   .brand { font-size: 15px; }
+  .portrait { position: relative; right: auto; bottom: auto; width: min(48vw, 210px); margin: 0 0 30px -4px; }
+  .hero { padding-top: 90px; padding-bottom: 48px; }
   .cats { top: 62px; gap: 2px; padding: 4px; max-width: calc(100vw - 24px); }
   .cats button { padding: 8px 10px; gap: 6px; }
   .cats .lbl-long { display: none; }

@@ -341,3 +341,25 @@ export const grants = {
     } },
   ],
 };
+
+/* ---------- Cybomeld: a circular equaliser ---------- */
+export const equaliser = {
+  az: 0.5, el: 0.5,
+  parts: [
+    { id: "core", name: "Core", why: "The pulse in the middle.", explode: [0, 2.2, 0], build: () => group(
+      mesh(new THREE.IcosahedronGeometry(0.62, 1), glow(C.violet, 0.7), 0, 1.15, 0),
+      mesh(new THREE.IcosahedronGeometry(0.92, 1), new THREE.MeshBasicMaterial({ color: 0x9db4f5, wireframe: true, transparent: true, opacity: 0.7 }), 0, 1.15, 0)) },
+    { id: "treble", name: "Treble", why: "The inner ring: quick and bright.", explode: [0, 1.1, 0], build: () => eqRing(40, 1.45, 0.11, 0.95, C.ligand, 5) },
+    { id: "mids", name: "Mids", why: "The middle ring: melody and voices.", explode: [0, 0.4, 0], build: () => eqRing(44, 2.0, 0.15, 1.35, C.violet, 6) },
+    { id: "bass", name: "Bass", why: "The outer ring: the part you feel.", explode: [0, -0.3, 0], build: () => eqRing(48, 2.65, 0.2, 1.8, C.blue, 12) },
+    { id: "deck", name: "Deck", why: "What it all sits on.", explode: [0, -1.4, 0], build: () => group(cyl(3.1, 0.24, mat.matte(0x232b52, 0.35, 0.4), 0, -0.12, 0, 6), mesh(new THREE.TorusGeometry(2.98, 0.05, 10, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6), glow(0xffc83d, 0.7), 0, 0.02, 0)) },
+  ],
+};
+function eqRing(n, r, w, h, hex, seed) {
+  const g = new THREE.Group(), q = rng(seed), m = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.3, roughness: 0.35, metalness: 0.2 });
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, k = h * (0.16 + 0.5 * Math.abs(Math.sin(a * 2.5 + seed)) + 0.34 * q());
+    const b = box(w, k, w, m, r * Math.cos(a), k / 2, r * Math.sin(a)); b.rotation.y = -a; g.add(b);
+  }
+  return g;
+}

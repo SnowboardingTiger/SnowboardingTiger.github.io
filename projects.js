@@ -12,6 +12,8 @@ window.SITE = {
   role: "Scientific achievements & creative work",
   // Optional line under the headline. Leave "" to hide it.
   intro: "",
+  // Photo on the first screen. Leave "" to hide it.
+  photo: "assets/toby.webp",
   email: "tobiasdeacon13@gmail.com",
 
   // Optional. Leave "" to hide the About section and its menu link.
@@ -44,13 +46,15 @@ window.SITE = {
     stats     – up to 4 pairs: ["93%", "what it means"]
     points    – up to 4 short facts
     tags      – up to 5 short words
-    links     – [{ label, url }]
+    links     – [{ label, url }], shown as buttons
+    list      – [{ label, url }], shown as a compact list, e.g. songs
     media     – what the viewer shows, in order. Each item has a name (the button),
                 an optional caption, and one of these shapes:
                   { type: "model", model: "cage" }             3D model, see models/science.js
                   { type: "chart", title, unit, series, bars }  graph, see charts.js
                   { type: "image", src, alt }
                   { type: "video", src, poster }
+                  { type: "embed", src }                       outside player; loads only when opened
     tint      – colour of generated artwork: "blue", "purple" or "sun"          */
 
 const figure = (name, file, caption) => ({ type: "image", name, src: `assets/figures/${file}.webp`, alt: caption, caption });
@@ -393,6 +397,30 @@ window.PROJECTS = [
     media: [{ type: "image", name: "Cover", src: "assets/figures/default-alive-cover.webp", alt: "Cover of Default Alive, Book One: Pre-Seed, by Jason Deacon. A blue unicorn, half stone, on a carousel pole." }],
   },
   {
+    id: "cybomeld",
+    title: "Cybomeld",
+    category: "creative", kind: "Music", year: "On Spotify",
+    image: "assets/covers/equaliser.webp",
+    blurb: "My music project: electronic tracks with a cybernetic streak, released as singles.",
+    list: [
+      { label: "Take Me Higher", url: "https://open.spotify.com/track/75fnIvPDiRpn0dOFv3kEuU" },
+      { label: "You Saved Me", url: "https://open.spotify.com/track/1zuxlqDnsKGBJJ2473Hrz5" },
+      { label: "Am I Forever Dreaming?", url: "https://open.spotify.com/track/0NX29Jxxnm9clDEW5q3nYK" },
+      { label: "Gib Nicht Auf (Extended Version)", url: "https://open.spotify.com/track/6vpefcUuPIzjJ506V8N8fz" },
+      { label: "A Sentient Night", url: "https://open.spotify.com/track/6Ii8wbubx3CllMwG3YUlRv" },
+      { label: "Angels of Metal", url: "https://open.spotify.com/track/2w9uj07rZL3El07AiPLWRH" },
+      { label: "All I Need, Is You By Me", url: "https://open.spotify.com/track/75DoPzVjYXGAs6JAZ01mBU" },
+      { label: "Progressive Overload", url: "https://open.spotify.com/track/3CAyNg8RiFdSKyCdAqJi9F" },
+      { label: "Cybernetically Augmented Biological Artificial Lifeform ONLINE", url: "https://open.spotify.com/track/25HlegrP3pylcJD4Jg80Hq" },
+    ],
+    tags: ["Electronic", "Singles"],
+    links: [{ label: "Cybomeld on Spotify", url: "https://open.spotify.com/artist/5UkrHV3AQoxyNnFTDEfrlH" }],
+    media: [
+      model("equaliser", "A circular equaliser. Pull it apart ring by ring.", "3D model", 0.12),
+      { type: "embed", name: "Listen", src: "https://open.spotify.com/embed/artist/5UkrHV3AQoxyNnFTDEfrlH", caption: "Player from Spotify. It loads only when you open this tab." },
+    ],
+  },
+  {
     id: "breakdowns",
     title: "Machines, pulled apart in 3D",
     category: "creative", kind: "Film series", year: "2026",
@@ -401,6 +429,7 @@ window.PROJECTS = [
     stats: [["50+", "machines modelled and filmed"]],
     points: ["Every model is written in code, part by part.", "Generic designs, not any one brand's product."],
     tags: ["Three.js", "3D", "Animation"],
+    links: [{ label: "@breakdowninventions on Instagram", url: "https://www.instagram.com/breakdowninventions/" }],
     media: [
       model("jet-engine", "A jet engine in eight parts.", "Jet engine", 0.45),
       model("car-engine", "A four-cylinder engine in ten parts.", "Car engine", 0.6),
@@ -418,6 +447,7 @@ window.PROJECTS = [
     blurb: "Materials science told like an old video game: graphene, touchscreens, aerogels, concrete and more, each in under a minute.",
     stats: [["50+", "films made"]],
     tags: ["Pixel art", "Materials", "Education"],
+    links: [{ label: "@8bitmaterials on Instagram", url: "https://www.instagram.com/8bitmaterials/" }],
     media: [
       { type: "video", name: "Touchscreens", src: "assets/films/touchscreens.mp4", poster: "assets/films/touchscreens.webp", caption: "How touchscreens work. 59 s." },
       { type: "video", name: "Graphene", src: "assets/films/graphene.mp4", poster: "assets/films/graphene.webp", caption: "How graphene works. 58 s." },
@@ -431,6 +461,7 @@ window.PROJECTS = [
     blurb: "Short German lessons made to look like a printed phrasebook, each with its own worksheet.",
     stats: [["50+", "lessons made"]],
     tags: ["Language", "Typography", "Education"],
+    links: [{ label: "@klargerman on Instagram", url: "https://www.instagram.com/klargerman/" }],
     media: [{ type: "video", name: "Film", src: "assets/films/german.mp4", poster: "assets/films/german.webp", caption: "Formal emails in German. 58 s." }],
   },
   {
@@ -440,6 +471,7 @@ window.PROJECTS = [
     image: "assets/covers/sales.webp",
     blurb: "Honest sales techniques drawn like plates from an old engraved manual, with the research behind each one.",
     tags: ["Engraving style", "Sales", "Education"],
+    links: [{ label: "@visualsaleskills on Instagram", url: "https://www.instagram.com/visualsaleskills/" }],
     media: [{ type: "video", name: "Film", src: "assets/films/sales.mp4", poster: "assets/films/sales.webp", caption: "The cost of doing nothing. 59 s." }],
   },
   {
@@ -449,6 +481,7 @@ window.PROJECTS = [
     image: "assets/covers/archery.webp",
     blurb: "Strategy from battlefields, martial arts and archery, explained on a glowing briefing screen.",
     tags: ["Strategy", "History", "3D camera"],
+    links: [{ label: "@tacticsvisual on Instagram", url: "https://www.instagram.com/tacticsvisual/" }],
     media: [{ type: "video", name: "Film", src: "assets/films/archery.mp4", poster: "assets/films/archery.webp", caption: "Aiming off in a crosswind. 56 s." }],
   },
   {
@@ -458,6 +491,7 @@ window.PROJECTS = [
     image: "assets/covers/brain.webp",
     blurb: "The science of habits and growth, told with a single line drawing. The quietest of the series.",
     tags: ["Line art", "Psychology", "Education"],
+    links: [{ label: "@visualactualization on Instagram", url: "https://www.instagram.com/visualactualization/" }],
     media: [{ type: "video", name: "Film", src: "assets/films/brain.mp4", poster: "assets/films/brain.webp", caption: "Left brain, right brain: one study and one myth. 40 s." }],
   },
 ];
