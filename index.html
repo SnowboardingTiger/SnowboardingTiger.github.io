@@ -76,18 +76,26 @@
   <dialog class="detail" id="detail" aria-labelledby="detail-title">
     <div class="detail-inner">
       <button class="close mono" id="detail-close" type="button" aria-label="Close">Close ✕</button>
-      <div class="detail-art" id="detail-art"></div>
+      <div class="media">
+        <div class="view" id="media-view"></div>
+        <p class="media-cap" id="media-cap"></p>
+        <div class="media-tabs mono" id="media-tabs" role="group" aria-label="Pictures, graphs and models"></div>
+      </div>
       <div class="detail-body">
         <p class="mono detail-kicker" id="detail-kicker"></p>
         <h3 class="detail-title" id="detail-title"></h3>
         <p class="detail-blurb" id="detail-blurb"></p>
+        <dl class="stats" id="detail-stats"></dl>
+        <ul class="points" id="detail-points"></ul>
         <ul class="tags mono" id="detail-tags"></ul>
-        <a class="btn" id="detail-link" href="#" target="_blank" rel="noopener">Visit <span aria-hidden="true">↗</span></a>
+        <div class="detail-links" id="detail-links"></div>
       </div>
     </div>
   </dialog>
 
+  <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
   <script src="projects.js"></script>
+  <script src="charts.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

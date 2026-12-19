@@ -76,7 +76,7 @@
 
   function artMarkup(it, n) {
     if (it.soon) return `<span class="big">${n}</span>`;
-    if (it.image) return `<img src="${encodeURI(it.image)}" alt="" loading="lazy">`;
+    if (it.image) return `<img src="${encodeURI(it.image)}" alt="" decoding="async" draggable="false">`;
     const [c1, c2] = TINTS[it.tint] || TINTS[DEFAULT_TINT[it.category]] || TINTS.blue;
     const ax = 22 + ((n * 37) % 30), ay = 26 + ((n * 53) % 34); // varied but stable per card
     return `<div class="art-gen" style="--c1:${c1};--c2:${c2};--ax:${ax}%;--ay:${ay}%"></div><span class="big">${n}</span>`;
@@ -114,6 +114,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.setAttribute("aria-label", `Go to ${n}: ${it.title}`);
+      b.title = it.title;
       b.addEventListener("click", () => goTo(i));
       li.append(b); rail.append(li);
       return el;
@@ -122,26 +123,90 @@
     $("#hud-total").textContent = pad(N);
   }
 
-  /* ---------- detail dialog ---------- */
+  /* ---------- project dialog ---------- */
   const dlg = $("#detail");
+  const view = $("#media-view"), cap = $("#media-cap"), tabs = $("#media-tabs");
+  let live = null, turn = 0; // the mounted 3D model, and which request is current
+
+  function clearView() {
+    turn++;
+    if (live) { live.dispose(); live = null; }
+    view.innerHTML = ""; view.className = "view";
+  }
+  function showMedia(m) {
+    clearView();
+    if (m.type !== "image") dlg.classList.remove("enlarged");
+    const mine = turn;
+    view.classList.add("is-" + m.type);
+    cap.textContent = m.caption || "";
+    if (m.type === "image") {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "zoom";
+      const img = document.createElement("img"), tag = document.createElement("span");
+      img.src = m.src; img.alt = m.alt || m.caption || m.name;
+      tag.className = "mono";
+      const size = (big) => { dlg.classList.toggle("enlarged", big); tag.textContent = big ? "Smaller" : "Enlarge"; b.setAttribute("aria-label", `${big ? "Shrink" : "Enlarge"} picture: ${m.name}`); };
+      size(dlg.classList.contains("enlarged"));
+      b.addEventListener("click", () => { size(!dlg.classList.contains("enlarged")); b.scrollIntoView({ block: "nearest" }); });
+      b.append(img, tag); view.append(b);
+    } else if (m.type === "video") {
+      const v = document.createElement("video");
+      v.src = m.src; v.poster = m.poster || ""; v.controls = true; v.playsInline = true; v.preload = "none";
+      view.append(v);
+    } else if (m.type === "chart") {
+      window.drawChart(view, m);
+    } else if (m.type === "model") {
+      const wait = document.createElement("p");
+      wait.className = "wait mono"; wait.textContent = "Loading 3D model";
+      view.append(wait);
+      import("./viewer.js").then(async ({ mountModel }) => {
+        if (mine !== turn) return;
+        const v = await mountModel(view, m.model, { explode: m.explode ?? 0.35 });
+        if (mine !== turn) { v.dispose(); return; }
+        wait.remove(); live = v;
+      }).catch((err) => { console.error(err); wait.textContent = "This 3D model needs WebGL, which is not available here."; });
+    }
+  }
+
   function openItem(i) {
     const it = items[i];
     if (!it || it.soon) return;
-    const n = pad(i + 1);
     dlg.dataset.cat = it.category || "";
-    $("#detail-art").innerHTML = artMarkup(it, n);
     $("#detail-kicker").textContent = metaLine(it);
     $("#detail-title").textContent = it.title;
     $("#detail-blurb").textContent = it.blurb || "";
-    const tags = $("#detail-tags"); tags.innerHTML = "";
-    (it.tags || []).slice(0, 4).forEach((t) => { const li = document.createElement("li"); li.textContent = t; tags.append(li); });
-    const link = $("#detail-link");
-    link.hidden = !it.link || it.link === "#";
-    if (!link.hidden) link.href = it.link;
+
+    const media = it.media && it.media.length ? it.media : it.image ? [{ type: "image", name: "Image", src: it.image, alt: it.title }] : [];
+    $(".media").hidden = !media.length;
+    dlg.classList.toggle("no-media", !media.length);
+    tabs.innerHTML = "";
+    tabs.hidden = media.length < 2;
+    media.forEach((m) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = m.name; b.dataset.type = m.type;
+      b.addEventListener("click", () => {
+        tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        showMedia(m);
+      });
+      tabs.append(b);
+    });
+
+    const fill = (sel, list, make) => { const el = $(sel); el.innerHTML = ""; (list || []).forEach((x) => el.append(...[].concat(make(x)))); el.hidden = !(list && list.length); };
+    const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+    fill("#detail-stats", it.stats, ([v, l]) => { const d = document.createElement("div"); d.append(node("dt", v), node("dd", l)); return d; });
+    fill("#detail-points", it.points, (t) => node("li", t));
+    fill("#detail-tags", (it.tags || []).slice(0, 5), (t) => node("li", t));
+    const all = [...(it.link && it.link !== "#" ? [{ label: "Visit", url: it.link }] : []), ...(it.links || [])];
+    fill("#detail-links", all, ({ label, url }) => { const a = node("a", label + " ↗"); a.className = "btn"; a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; });
+
     dlg.showModal();
+    dlg.scrollTop = 0;
+    if (media.length) tabs.firstChild.click();
+    if (it.id) history.replaceState(null, "", "#" + it.id);
   }
   $("#detail-close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => { clearView(); dlg.classList.remove("enlarged"); history.replaceState(null, "", location.pathname + location.search); });
 
   /* ---------- geometry ---------- */
   const work = $("#work");
@@ -193,7 +258,8 @@
     H = Math.round(W * 1.3);
     R = (W * GAP) / (2 * Math.tan(Math.PI / PER_TURN)); // apothem of the hexagon
     PITCH = (H * 1.14) / PER_TURN;
-    STEP_PX = Math.max(240, vh * 0.42);
+    // long lists scroll a little faster per card, so the whole spiral stays quick to browse
+    STEP_PX = N > 12 ? Math.max(170, vh * 0.28) : Math.max(240, vh * 0.42);
     root.style.setProperty("--card-w", W + "px");
     root.style.setProperty("--card-h", H + "px");
     scene.style.perspective = Math.round(R * 4.2) + "px";
@@ -345,8 +411,11 @@
   /* ---------- start ---------- */
   catWrap.querySelector('[data-cat="all"]').setAttribute("aria-pressed", "true");
   buildCards();
-  if (flat) return;
+  // links such as #aerogel open that project straight away
+  const direct = items.findIndex((it) => it.id && "#" + it.id === location.hash);
+  if (flat) { if (direct >= 0) openItem(direct); return; }
   layout();
+  if (direct >= 0) { window.scrollTo(0, workTop + direct * STEP_PX); openItem(direct); }
   P = prevP = targetIndex();
   requestAnimationFrame(frame);
   if (document.fonts) document.fonts.ready.then(layout);
