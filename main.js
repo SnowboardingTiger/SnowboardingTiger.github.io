@@ -6,17 +6,23 @@
   const SITE = window.SITE || {};
   const PROJECTS = window.PROJECTS || [];
   const CATS = SITE.categories || [];
+  const SCALES = SITE.scales || [];
   const $ = (s) => document.querySelector(s);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const pad = (n) => String(n).padStart(2, "0");
-  const flat = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (flat) document.documentElement.classList.add("flat");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches; // these visitors get the list only
+  const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const ext = (a, url) => { a.href = url; if (/^https?:/.test(url)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
+
+  // science from the smallest thing to the largest, then creative work
+  const rank = (p) => (p.category === "science" ? SCALES.findIndex((s) => s.id === p.scale) : SCALES.length);
+  PROJECTS.sort((a, b) => rank(a) - rank(b));
 
   /* ---------- text content ---------- */
   document.querySelectorAll("[data-bind]").forEach((el) => {
     const v = SITE[el.dataset.bind];
     if (v) el.textContent = v;
-    else if (el.classList.contains("lede")) el.hidden = true; // empty optional line
+    else el.hidden = true; // empty optional line
   });
   if (SITE.name) document.title = `${SITE.headline || "Portfolio of"} ${SITE.nickname || SITE.name} | ${SITE.name}`;
   if (SITE.photo) {
@@ -24,40 +30,22 @@
     img.src = SITE.photo; img.alt = SITE.name || "Portrait";
     $("#portrait").hidden = false;
   }
-  if (!SITE.about) { $("#about").hidden = true; $("#nav-about").hidden = true; }
+  document.querySelectorAll("[data-cv]").forEach((a) => {
+    if (SITE.cv) { a.href = SITE.cv; a.download = ""; a.hidden = false; }
+  });
   if (SITE.email) {
     $("#mailto").href = `mailto:${SITE.email}`;
     $("#email").textContent = SITE.email;
   } else {
     $("#contact").hidden = true;
   }
-  const links = $("#links");
   (SITE.links || []).filter((l) => l.url && l.url !== "#").forEach(({ label, url }) => {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = url; a.textContent = `${label} ↗`;
-    if (/^https?:/.test(url)) { a.target = "_blank"; a.rel = "noopener"; }
-    li.append(a); links.append(li);
+    $("#links").append(ext(node("a", "btn", `${label} ↗`), url));
   });
 
   /* ---------- categories ---------- */
   const catOf = (id) => CATS.find((c) => c.id === id);
-  const TINTS = {
-    blue: ["var(--blue-rgb)", "var(--violet-rgb)"],
-    purple: ["var(--violet-rgb)", "var(--blue-rgb)"],
-    sun: ["var(--sun-rgb)", "var(--violet-rgb)"],
-  };
-  const DEFAULT_TINT = { science: "blue", creative: "purple" };
   let current = "all";
-
-  function itemsFor(cat) {
-    const list = PROJECTS.filter((p) => cat === "all" || p.category === cat).map((p) => ({ ...p, soon: false }));
-    const min = SITE.minCards ?? 6;
-    while (list.length < min) {
-      list.push({ title: "Next project", kind: "", year: "", soon: true, category: cat === "all" ? "" : cat });
-    }
-    return list;
-  }
 
   const catWrap = $("#cats");
   [{ id: "all", label: "All" }, ...CATS].forEach((c) => {
@@ -69,59 +57,75 @@
     b.querySelector(".lbl-long").textContent = c.label;
     b.querySelector(".lbl-short").textContent = c.short || c.label; // shown on phones
     b.querySelector(".count").textContent = count;
-    b.addEventListener("click", () => setCategory(c.id));
+    b.addEventListener("click", () => { setCategory(c.id); toWorkTop(); });
     catWrap.append(b);
   });
 
-  /* ---------- cards ---------- */
+  /* ---------- highlights ---------- */
+  (SITE.highlights || []).forEach(({ id, big, small }) => {
+    const it = PROJECTS.find((p) => p.id === id);
+    if (!it) return;
+    const b = node("button", "hl");
+    b.type = "button"; b.dataset.cat = it.category;
+    const inner = node("span", "hl-inner"), img = node("img"), text = node("span", "hl-text");
+    img.src = it.image; img.alt = "";
+    text.append(node("strong", "", big), node("span", "hl-small", small), node("span", "hl-name mono", it.title));
+    inner.append(img, text); b.append(inner);
+    b.addEventListener("click", () => openProject(it));
+    $("#hl-grid").append(b);
+  });
+  if (!$("#hl-grid").children.length) $("#highlights").hidden = true;
+
+  /* ---------- cards, side ruler and list ---------- */
   const helix = $("#helix");
-  const ring = $("#ring");
   const rail = $("#rail");
+  const list = $("#project-list");
   let items = [], cards = [], railBtns = [], N = 0;
 
-  function artMarkup(it, n) {
-    if (it.soon) return `<span class="big">${n}</span>`;
-    if (it.image) return `<img src="${encodeURI(it.image)}" alt="" decoding="async" draggable="false">`;
-    const [c1, c2] = TINTS[it.tint] || TINTS[DEFAULT_TINT[it.category]] || TINTS.blue;
-    const ax = 22 + ((n * 37) % 30), ay = 26 + ((n * 53) % 34); // varied but stable per card
-    return `<div class="art-gen" style="--c1:${c1};--c2:${c2};--ax:${ax}%;--ay:${ay}%"></div><span class="big">${n}</span>`;
-  }
   const metaLine = (it) => [catOf(it.category)?.short, it.kind, it.year].filter(Boolean).join(" · ");
+  // the heading a project sits under: its size, or its category for creative work
+  const groupOf = (it) => SCALES.find((s) => it.category === "science" && s.id === it.scale) || { id: it.category, label: catOf(it.category)?.label || "", size: "" };
 
   function buildCards() {
     cards.forEach((c) => c.remove());
-    rail.innerHTML = "";
-    items = itemsFor(current);
+    rail.innerHTML = list.innerHTML = "";
+    items = PROJECTS.filter((p) => current === "all" || p.category === current);
     N = items.length;
+    let group = null, dots, rows;
     cards = items.map((it, i) => {
-      const n = pad(i + 1);
-      const el = document.createElement("div");
-      el.className = "card" + (it.soon ? " soon" : "");
-      if (it.category) el.dataset.cat = it.category;
+      const el = node("div", "card");
+      el.dataset.cat = it.category;
       el.tabIndex = 0;
       el.setAttribute("role", "button");
-      el.setAttribute("aria-label", it.soon ? `Card ${n}: next project` : `${it.title}, ${metaLine(it)}`);
+      el.setAttribute("aria-label", `${it.title}, ${metaLine(it)}`);
       el.innerHTML = `
-        <div class="face face-front"><div class="edge"></div><div class="inner">
-          <div class="art">${artMarkup(it, n)}<span class="badge mono"></span></div>
-          <div class="caption"><h3></h3><p class="mono"></p></div>
-        </div></div>
-        <div class="face face-back"><div class="edge"></div><div class="inner"><span class="num">${n}</span></div></div>`;
-      el.querySelector("h3").textContent = it.title;
-      el.querySelector(".caption p").textContent = it.soon ? "Coming soon" : [it.kind, it.year].filter(Boolean).join(" · ");
-      const badge = el.querySelector(".badge");
-      const cat = catOf(it.category);
-      if (it.soon || !cat) badge.remove(); else badge.textContent = cat.short || cat.label;
+        <div class="face face-front"><div class="edge"></div><div class="inner">${it.image ? `<img src="${encodeURI(it.image)}" alt="" decoding="async" draggable="false">` : `<div class="art-gen"></div>`}</div></div>
+        <div class="face face-back"><div class="edge"></div><div class="inner"></div></div>`;
       helix.append(el);
       wireCard(el, i);
 
-      const li = document.createElement("li");
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("aria-label", `Go to ${n}: ${it.title}`);
-      b.title = it.title;
+      const g = groupOf(it);
+      if (g.id !== group) {
+        group = g.id;
+        const li = node("li"); li.dataset.cat = it.category;
+        li.append(node("span", "rail-size mono", g.size || catOf(it.category)?.short));
+        dots = node("span", "rail-dots"); li.append(dots); rail.append(li);
+        const sec = node("section"); sec.dataset.cat = it.category;
+        const head = node("h3", "", g.label);
+        if (g.size) head.append(node("span", "mono", g.size));
+        rows = node("div", "rows"); sec.append(head, rows); list.append(sec);
+      }
+      const b = node("button");
+      b.type = "button"; b.title = it.title;
+      b.setAttribute("aria-label", `Go to ${it.title}`);
       b.addEventListener("click", () => goTo(i));
-      li.append(b); rail.append(li);
+      dots.append(b);
+
+      const row = node("button", "row");
+      row.type = "button";
+      row.append(node("span", "row-title", it.title), node("span", "row-kind", it.kind), node("span", "row-year", it.year));
+      row.addEventListener("click", () => openProject(it));
+      rows.append(row);
       return el;
     });
     railBtns = [...rail.querySelectorAll("button")];
@@ -178,37 +182,41 @@
     }
   }
 
-  function openItem(i) {
-    const it = items[i];
-    if (!it || it.soon) return;
+  const SHOWN = 3; // tabs shown before "more"
+  function openProject(it) {
     dlg.dataset.cat = it.category || "";
     $("#detail-kicker").textContent = metaLine(it);
     $("#detail-title").textContent = it.title;
-    $("#detail-blurb").textContent = it.blurb || "";
 
     const media = it.media && it.media.length ? it.media : it.image ? [{ type: "image", name: "Image", src: it.image, alt: it.title }] : [];
     $(".media").hidden = !media.length;
     dlg.classList.toggle("no-media", !media.length);
     tabs.innerHTML = "";
     tabs.hidden = media.length < 2;
-    media.forEach((m) => {
+    media.forEach((m, i) => {
       const b = document.createElement("button");
+      b.hidden = i >= SHOWN && media.length > SHOWN + 1;
       b.type = "button"; b.textContent = m.name; b.dataset.type = m.type;
       b.addEventListener("click", () => {
-        tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        tabs.querySelectorAll("button[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         showMedia(m);
       });
       tabs.append(b);
     });
+    const extra = tabs.querySelectorAll("[hidden]");
+    if (extra.length) {
+      const more = node("button", "more", `+ ${extra.length} more`);
+      more.type = "button";
+      more.addEventListener("click", () => { extra.forEach((b) => (b.hidden = false)); more.remove(); extra[0].focus(); });
+      tabs.append(more);
+    }
 
-    const fill = (sel, list, make) => { const el = $(sel); el.innerHTML = ""; (list || []).forEach((x) => el.append(...[].concat(make(x)))); el.hidden = !(list && list.length); };
-    const node = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
-    fill("#detail-stats", it.stats, ([v, l]) => { const d = document.createElement("div"); d.append(node("dt", v), node("dd", l)); return d; });
-    fill("#detail-points", it.points, (t) => node("li", t));
-    fill("#detail-list", it.list, ({ label, url }) => { const li = document.createElement("li"), a = node("a", label); a.href = url; a.target = "_blank"; a.rel = "noopener"; li.append(a); return li; });
-    fill("#detail-tags", (it.tags || []).slice(0, 5), (t) => node("li", t));
-    const all = [...(it.link && it.link !== "#" ? [{ label: "Visit", url: it.link }] : []), ...(it.links || [])];
-    fill("#detail-links", all, ({ label, url }) => { const a = node("a", label + " ↗"); a.className = "btn"; a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; });
+    const fill = (sel, rows, make) => { const el = $(sel); el.innerHTML = ""; (rows || []).forEach((x) => el.append(make(x))); el.hidden = !(rows && rows.length); };
+    const pair = ([a, b]) => { const d = node("div"); d.append(node("dt", "", a), node("dd", "", b)); return d; };
+    fill("#detail-story", [["Goal", it.goal], ["My role", it.role], ["Outcome", it.outcome]].filter((x) => x[1]), pair);
+    fill("#detail-stats", it.stats, pair);
+    fill("#detail-list", it.list, ({ label, url }) => { const li = node("li"); li.append(ext(node("a", "", label), url)); return li; });
+    fill("#detail-links", it.links, ({ label, url }) => ext(node("a", "btn", label + " ↗"), url));
 
     dlg.showModal();
     dlg.scrollTop = 0;
@@ -221,6 +229,7 @@
 
   /* ---------- geometry ---------- */
   const work = $("#work");
+  const portrait = $("#portrait");
   const stage = $("#stage");
   const scene = $("#scene");
   const root = document.documentElement;
@@ -229,24 +238,6 @@
   const TILT = -6;                    // camera tilt (deg)
   const GAP = 1.16;                   // space between neighbouring cards (1 = edges touch)
   let W, H, R, PITCH, STEP_PX, workTop, vh;
-
-  const RING_TEXT = `${(SITE.name || "").toUpperCase()} ⬡ ${CATS.map((c) => c.label.toUpperCase()).join(" ⬡ ")} ⬡ `;
-  function buildRing() {
-    ring.innerHTML = "";
-    const r = R * 1.12;                          // apothem of the hexagon
-    const half = r * Math.tan(Math.PI / 6);      // half the side length
-    const perSide = Math.max(6, Math.floor((half * 2) / 16));
-    let k = 0;
-    for (let side = 0; side < 6; side++) {
-      for (let j = 0; j < perSide; j++) {
-        const x = -half + ((j + 0.5) * (half * 2)) / perSide;
-        const s = document.createElement("span");
-        s.textContent = RING_TEXT[k++ % RING_TEXT.length];
-        s.style.transform = `rotateY(${side * 60}deg) translateZ(${r}px) translateX(${x}px)`;
-        ring.append(s);
-      }
-    }
-  }
 
   // drifting specks of light inside the beam
   const motes = $("#motes");
@@ -262,28 +253,26 @@
   const beam = $("#beam");
 
   function layout() {
-    if (flat) return;
     vh = window.innerHeight;
+    if (asList) return;
     const vw = window.innerWidth;
     W = Math.round(Math.max(170, Math.min(300, vw * 0.6, vh * 0.4)));
     H = Math.round(W * 1.3);
     R = (W * GAP) / (2 * Math.tan(Math.PI / PER_TURN)); // apothem of the hexagon
     PITCH = (H * 1.14) / PER_TURN;
-    // long lists scroll a little faster per card, so the whole spiral stays quick to browse
-    STEP_PX = N > 12 ? Math.max(170, vh * 0.28) : Math.max(240, vh * 0.42);
+    STEP_PX = 100; // one mouse-wheel notch, so one notch turns to the next project
     root.style.setProperty("--card-w", W + "px");
     root.style.setProperty("--card-h", H + "px");
     scene.style.perspective = Math.round(R * 4.2) + "px";
     work.style.height = vh + (N - 1) * STEP_PX + "px";
     workTop = work.getBoundingClientRect().top + window.scrollY;
-    buildRing();
   }
 
   /* ---------- scroll <-> spiral ---------- */
   const targetIndex = () => clamp((window.scrollY - workTop) / STEP_PX, 0, N - 1);
+  let settled = 0; // the card the spiral last came to rest on
   function goTo(i) {
-    if (flat) return;
-    i = clamp(i, 0, N - 1);
+    i = settled = clamp(i, 0, N - 1);
     window.scrollTo({ top: workTop + i * STEP_PX, behavior: "smooth" });
   }
 
@@ -298,36 +287,58 @@
     cards[i].classList.add("is-active");
     railBtns[i].classList.add("on");
     const it = items[i];
+    stage.dataset.cat = it.category;          // turns the beam and glow blue or purple
+    rail.querySelectorAll("li").forEach((li) => li.classList.toggle("on", li.contains(railBtns[i])));
     $("#hud-index").textContent = pad(i + 1);
+    $("#hud-group").textContent = " · " + groupOf(it).label;
     $("#hud-title").textContent = it.title;
-    $("#hud-meta").textContent = it.soon ? "Coming soon" : metaLine(it);
-    $("#hud-open").disabled = it.soon;
+    $("#hud-meta").textContent = [it.kind, it.year].filter(Boolean).join(" · ");
     ["#hud-title", "#hud-meta"].forEach((s) => { const el = $(s); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); });
   }
-  $("#hud-open").addEventListener("click", () => openItem(active));
+  $("#hud-open").addEventListener("click", () => openProject(items[active]));
 
   function setCategory(id) {
     current = id;
     catWrap.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === id)));
     buildCards();
     active = -1;
-    if (flat) return;
+    if (asList) return;
     layout();
-    if (window.scrollY > workTop) window.scrollTo({ top: workTop }); // back to the first card
     P = prevP = targetIndex();
     introStart = null;                     // cards fly in again
-    setActive(clamp(Math.round(P), 0, N - 1));
+    setActive(settled = clamp(Math.round(P), 0, N - 1));
   }
+  const toWorkTop = () => { if (window.scrollY > work.offsetTop) window.scrollTo({ top: work.offsetTop }); };
+
+  /* ---------- spiral or list ---------- */
+  let asList = still;
+  const viewBtn = $("#view-btn");
+  function setView(listed) {
+    asList = listed;
+    work.classList.toggle("as-list", listed);
+    stage.hidden = listed; list.hidden = !listed;
+    viewBtn.textContent = listed ? "Spiral" : "List";
+    viewBtn.setAttribute("aria-label", listed ? "Show the spiral" : "Show a plain list");
+    if (listed) work.style.height = "";
+    else setCategory(current);
+  }
+  viewBtn.hidden = still;
+  viewBtn.addEventListener("click", () => { setView(!asList); toWorkTop(); });
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
+    // the portrait is the first card: it turns away as the page moves down the beam
+    if (window.scrollY < vh) portrait.style.transform = `perspective(1100px) rotateY(${(window.scrollY / vh) * 80}deg)`;
+    const box = work.getBoundingClientRect();
+    if (asList || box.top > vh * 1.1 || box.bottom < 0) { requestAnimationFrame(frame); return; } // spiral not on screen
+
     // the spiral assembles itself when it comes into view
-    if (introStart === null && work.getBoundingClientRect().top < vh * 0.65) introStart = now;
+    if (introStart === null && box.top < vh * 0.65) introStart = now;
     const tIntro = introStart === null ? 0 : (now - introStart) / 1000;
 
-    P += (targetIndex() - P) * (1 - Math.exp(-dt * 9));
+    P += (targetIndex() - P) * (1 - Math.exp(-dt * 12));
     const vel = dt > 0 ? (P - prevP) / dt : 0;  // cards per second
     prevP = P;
     spread += (clamp(Math.abs(vel) * 0.045, 0, 0.24) - spread) * (1 - Math.exp(-dt * 6));
@@ -336,7 +347,6 @@
     helix.style.transform =
       `translate3d(0,0,${-R}px) rotateX(${TILT}deg) rotateZ(${lean * 0.25}deg) ` +
       `translateY(${-P * PITCH}px) rotateY(${-P * STEP}deg)`;
-    ring.style.transform = `translateY(${P * PITCH + H * 0.62}px) rotateY(${P * STEP * 1.6 + now * 0.006}deg)`;
     // the beam counter-rotates so it always faces the viewer, like real light
     beam.style.transform = `translateY(${P * PITCH}px) rotateY(${P * STEP}deg)`;
 
@@ -361,23 +371,25 @@
     requestAnimationFrame(frame);
   }
 
-  // gentle snap to the nearest card once scrolling stops inside the spiral
+  // once scrolling stops, settle on a card, always onwards in the direction of travel and never back
   window.addEventListener("scroll", () => {
-    if (flat) return;
+    if (asList) return;
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
       if (drag) return;
-      const y = window.scrollY;
+      const t = targetIndex(), y = window.scrollY;
+      let i = Math.round(t);
+      if (i === settled && Math.abs(t - i) > 0.1) i += Math.sign(t - i);
+      settled = clamp(i, 0, N - 1);
       if (y <= workTop + 2 || y >= workTop + (N - 1) * STEP_PX - 2) return;
-      const t = targetIndex();
-      if (Math.abs(t - Math.round(t)) > 0.02) goTo(Math.round(t));
-    }, 170);
+      if (Math.abs(t - settled) > 0.02) goTo(settled);
+    }, 140);
   }, { passive: true });
 
   /* ---------- drag to spin (mouse + touch) ---------- */
   let drag = null, suppressClick = false;
   stage.addEventListener("pointerdown", (e) => {
-    if (flat || e.button !== 0 || e.target.closest(".hud, .rail, .cats")) return;
+    if (e.button !== 0 || e.target.closest(".hud, .rail")) return;
     drag = { x: e.clientX, y: e.clientY, lastX: e.clientX, moved: false };
   });
   window.addEventListener("pointermove", (e) => {
@@ -403,17 +415,17 @@
 
   /* ---------- click / keyboard ---------- */
   function wireCard(c, i) {
-    const act = () => (flat || i === active ? openItem(i) : goTo(i));
+    const act = () => (i === active ? openProject(items[i]) : goTo(i));
     c.addEventListener("click", () => { if (!suppressClick) act(); });
     c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
-    c.addEventListener("focus", () => { if (!flat && i !== active) goTo(i); });
+    c.addEventListener("focus", () => { if (i !== active) goTo(i); });
   }
   window.addEventListener("keydown", (e) => {
-    if (flat || dlg.open) return;
+    if (asList || dlg.open) return;
     const r = work.getBoundingClientRect();
     if (r.top > 1 || r.bottom < vh - 1) return; // only while the spiral fills the screen
-    if (e.key === "ArrowRight") { e.preventDefault(); goTo(active + 1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); goTo(active - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); goTo(settled + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goTo(settled - 1); }
   });
 
   let resizeT = 0;
@@ -421,12 +433,14 @@
 
   /* ---------- start ---------- */
   catWrap.querySelector('[data-cat="all"]').setAttribute("aria-pressed", "true");
-  buildCards();
-  // links such as #aerogel open that project straight away
-  const direct = items.findIndex((it) => it.id && "#" + it.id === location.hash);
-  if (flat) { if (direct >= 0) openItem(direct); return; }
+  const hash = location.hash.slice(1);
+  if (asList || hash === "list") { buildCards(); setView(true); } else setView(false);
   layout();
-  if (direct >= 0) { window.scrollTo(0, workTop + direct * STEP_PX); openItem(direct); }
+  if (hash === "list") window.scrollTo(0, work.offsetTop);
+  // links such as #aerogel open that project straight away
+  const direct = items.findIndex((it) => it.id === hash);
+  if (direct >= 0) { if (!asList) { window.scrollTo(0, workTop + direct * STEP_PX); settled = direct; } openProject(items[direct]); }
+  if (still) return;
   P = prevP = targetIndex();
   requestAnimationFrame(frame);
   if (document.fonts) document.fonts.ready.then(layout);

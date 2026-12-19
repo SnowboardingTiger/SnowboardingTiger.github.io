@@ -1,6 +1,6 @@
 # Dr. Tobias Deacon
 
-Personal site: scientific achievements and creative work, shown as a 3D hexagonal spiral around a beam of light.
+Personal site: scientific achievements and creative work, shown as a 3D hexagonal spiral around a beam of light, ordered from molecules to markets, or as a plain list.
 
 Scroll to spin the spiral, drag it sideways or use ← →. Tap a category to filter it, and click the front card to open it. Projects open with 3D models you can pull apart, graphs, schematics and films.
 
