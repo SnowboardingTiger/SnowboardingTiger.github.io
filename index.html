@@ -3,111 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portfolio of Toby | Dr. Tobias Deacon</title>
-  <meta name="description" content="Commercializing materials to better humanity. Scientific achievements and creative work by Dr. Tobias Deacon.">
+  <title>Portfolio of Toby | Dr. Jason Tobias Deacon</title>
+  <meta name="description" content="Commercializing materials to better humanity. Scientific achievements and creative work by Dr. Jason Tobias Deacon.">
   <meta name="theme-color" content="#050816">
   <link rel="canonical" href="https://snowboardingtiger.github.io/">
   <!-- link preview: shown when the address is shared. The picture needs its full address. -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://snowboardingtiger.github.io/">
-  <meta property="og:title" content="Portfolio of Toby | Dr. Tobias Deacon">
+  <meta property="og:title" content="Portfolio of Toby | Dr. Jason Tobias Deacon">
   <meta property="og:description" content="Commercializing materials to better humanity.">
   <meta property="og:image" content="https://snowboardingtiger.github.io/assets/link-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Portfolio of Toby: portrait in a hexagon on a beam of blue light">
+  <meta property="og:image:alt" content="Portfolio of Toby: a portrait showing through a glowing helmet">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500;600;700&family=Outfit:wght@400;500;600&family=Azeret+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@600;700&family=Outfit:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="honeycomb" aria-hidden="true"></div>
-  <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
-
+  <a class="skip" href="#experience">Skip to experience</a>
   <header class="topbar">
     <a class="brand" href="#top" data-bind="name"></a>
-    <nav class="nav mono">
-      <a href="#work">Work</a>
-      <a data-cv hidden>CV</a>
+    <nav class="nav">
+      <a href="#work">Projects</a>
+      <a class="pick" href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
 
   <main id="top">
-    <!-- first screen and highlights share one beam, which runs on into the spiral -->
-    <div class="lead">
-      <div class="beam beam-lead" aria-hidden="true">
-        <div class="beam-haze"></div>
-        <div class="beam-streaks"></div>
-        <div class="beam-glow"></div>
-        <div class="beam-core"></div>
+    <!-- 1. first screen: a portrait under a helmet that the cursor wipes away (fx/portrait.js) -->
+    <section class="hero" id="hero">
+      <div class="scene">
+        <picture id="portrait-still">
+          <source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 23/20), (prefers-reduced-motion: reduce) and (max-width: 899px)" srcset="assets/stills/portrait-open-tall.webp">
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/stills/portrait-open.webp">
+          <source media="(max-aspect-ratio: 23/20), (max-width: 899px)" srcset="assets/stills/portrait-tall.webp">
+          <img class="still" src="assets/stills/portrait.webp" alt="Portrait of Toby, seen through a glowing helmet">
+        </picture>
+        <canvas id="portrait" aria-hidden="true"></canvas>
       </div>
-      <section class="hero">
-        <div class="portrait" id="portrait" hidden><img id="portrait-img" alt="" width="446" height="511"></div>
-        <p class="eyebrow mono" data-bind="role"></p>
-        <h1 class="display"><span data-bind="headline">Portfolio of</span> <em data-bind="nickname">Toby</em></h1>
+      <div class="hero-text">
+        <h1><span data-bind="headline">Portfolio of</span> <em data-bind="nickname">Toby</em></h1>
         <p class="lede" data-bind="intro"></p>
-      </section>
-      <section class="highlights" id="highlights" aria-labelledby="hl-title">
-        <h2 class="section-title" id="hl-title">Highlights</h2>
-        <div class="hl-grid" id="hl-grid"></div>
-      </section>
-    </div>
+        <p class="help" data-bind="help"></p>
+        <div class="actions"><a class="btn btn-main" href="#results">See the results</a><a class="btn" href="#contact">Get in touch</a></div>
+        <ul class="proof" id="proof" aria-label="Credentials"></ul>
+      </div>
+    </section>
 
-    <section id="work" class="work" aria-label="Projects">
-      <div class="bar mono">
+    <!-- 2. the three strongest results -->
+    <section class="results" id="results" aria-labelledby="results-title">
+      <h2 class="title" id="results-title">Highlights</h2>
+      <div class="comb trio" id="trio"></div>
+    </section>
+
+    <!-- 3. the career as a dive from a ship down to an atom (fx/dive.js, words from experience.js) -->
+    <section class="dive" id="dive" aria-labelledby="dive-title">
+      <div class="dive-stage" id="dive-stage">
+        <picture><source id="dive-still-tall" media="(max-aspect-ratio: 23/20), (max-width: 899px)" srcset="assets/stills/dive-ship-tall.webp"><img class="still" id="dive-still" src="assets/stills/dive-ship.webp" alt="" loading="lazy"></picture>
+        <canvas id="depth" aria-hidden="true"></canvas>
+        <nav class="ruler" id="ruler" aria-label="Career, by size"></nav>
+      </div>
+      <h2 class="dive-title" id="dive-title">My career, from a ship down to an atom</h2>
+      <ol class="stops" id="stops"></ol>
+    </section>
+
+    <!-- 4. every job as goal, what I did, impact (experience.js) -->
+    <section class="experience" id="experience" aria-labelledby="experience-title">
+      <h2 class="title" id="experience-title">Experience</h2>
+      <div class="cases">
+        <div class="heads" aria-hidden="true"><span></span><span>Goal</span><span>What I did</span><span>Impact</span></div>
+        <div id="jobs"></div>
+        <h3 class="part">Education</h3>
+        <div id="education"></div>
+      </div>
+      <h3 class="part">Papers and patents</h3>
+      <ul class="papers" id="papers"></ul>
+      <h3 class="part">Skills</h3>
+      <dl class="skills" id="skills"></dl>
+    </section>
+
+    <!-- 5. all projects: picture outside, result inside (projects.js) -->
+    <section class="work" id="work" aria-labelledby="work-title">
+      <h2 class="title" id="work-title">Projects</h2>
+      <div class="bar">
         <div class="cats" id="cats" role="group" aria-label="Category"></div>
         <button class="view-btn" id="view-btn" type="button"></button>
       </div>
-      <div class="stage" id="stage">
-        <div class="glow" aria-hidden="true"></div>
-        <div class="scene" id="scene">
-          <div class="helix" id="helix">
-            <div class="beam" id="beam" aria-hidden="true">
-              <div class="beam-haze"></div>
-              <div class="beam-streaks"></div>
-              <div class="beam-glow"></div>
-              <div class="beam-core"></div>
-              <div class="motes" id="motes"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="hud" aria-live="polite">
-          <p class="hud-count mono"><span id="hud-index">01</span><span class="sep">/</span><span id="hud-total">01</span><span id="hud-group"></span></p>
-          <h2 class="hud-title" id="hud-title">&nbsp;</h2>
-          <p class="hud-meta mono" id="hud-meta">&nbsp;</p>
-          <button class="btn" id="hud-open" type="button">Open <span aria-hidden="true">→</span></button>
-        </div>
-
-        <ol class="rail" id="rail" aria-label="Jump to project"></ol>
-      </div>
+      <div class="comb wall" id="wall"></div>
       <div class="list" id="project-list" hidden></div>
     </section>
 
-    <section id="contact" class="contact">
+    <!-- 6. his music: the lattice moves to the song (fx/lattice.js). Everything else is on cybomeld/ -->
+    <section class="music" id="music" aria-labelledby="music-title">
+      <div class="scene"><img class="still" src="assets/stills/lattice.webp" alt="" loading="lazy"><canvas id="lattice" aria-hidden="true"></canvas></div>
+      <div class="music-text">
+        <p class="when">Creative work</p>
+        <h2 id="music-title">Cybomeld</h2>
+        <p>My music. New: Lose&nbsp;Control, drum and bass.</p>
+        <div class="actions"><button class="btn btn-main" id="song" type="button">Play</button><a class="btn" href="cybomeld/">All songs</a></div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
       <p class="statement" data-bind="contact"></p>
       <a class="mailto" id="mailto" href="#">Say hello <span aria-hidden="true">→</span></a>
-      <p class="email mono" id="email"></p>
-      <div class="links" id="links"><a class="btn" data-cv hidden>Download CV <span aria-hidden="true">↓</span></a></div>
+      <p class="email" id="email"></p>
+      <div class="links" id="links"></div>
     </section>
   </main>
 
   <dialog class="detail" id="detail" aria-labelledby="detail-title">
     <div class="detail-inner">
-      <button class="close mono" id="detail-close" type="button" aria-label="Close">Close ✕</button>
+      <button class="close" id="detail-close" type="button" aria-label="Close">Close ✕</button>
       <div class="media">
         <div class="view" id="media-view"></div>
         <p class="media-cap" id="media-cap"></p>
-        <div class="media-tabs mono" id="media-tabs" role="group" aria-label="Pictures, graphs and models"></div>
+        <div class="media-tabs" id="media-tabs" role="group" aria-label="Games, pictures, graphs and models"></div>
       </div>
       <div class="detail-body">
-        <p class="mono detail-kicker" id="detail-kicker"></p>
+        <p class="detail-kicker" id="detail-kicker"></p>
         <h3 class="detail-title" id="detail-title"></h3>
         <dl class="story" id="detail-story"></dl>
         <dl class="stats" id="detail-stats"></dl>
@@ -117,8 +138,15 @@
     </div>
   </dialog>
 
+  <!-- a game from play/, full screen -->
+  <dialog class="game" id="game" aria-label="Game">
+    <button class="close" id="game-close" type="button">Close ✕</button>
+  </dialog>
+
   <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
   <script src="projects.js"></script>
+  <script src="experience.js"></script>
+  <script src="hexagons.js"></script>
   <script src="charts.js"></script>
   <script src="main.js"></script>
 </body>

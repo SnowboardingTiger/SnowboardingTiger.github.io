@@ -1,25 +1,27 @@
 /* ------------------------------------------------------------------
    EDIT THIS FILE to change what the site says.
-   Everything on the page (name, intro, categories, spiral cards, contact)
-   comes from here. See AGENTS.md for the full editing guide.
+   The name, intro, categories, projects and contact come from here.
+   The jobs are in experience.js, the songs in cybomeld/songs.js.
+   See AGENTS.md for the full editing guide.
    ------------------------------------------------------------------ */
 
 window.SITE = {
-  name: "Dr. Tobias Deacon",
+  name: "Dr. Jason Tobias Deacon",
   // Big headline on the first screen: "<headline> <nickname>"
   headline: "Portfolio of",
   nickname: "Toby",
-  role: "Materials scientist",
   // The line under the headline.
   intro: "Commercializing materials to better humanity.",
-  // Photo on the first screen. Leave "" to hide it.
-  photo: "assets/toby.webp",
+  // What he does for people, in one sentence.
+  help: "I work out where a new material or sensor wins, who will pay for it first, and how to get it from the lab to the first order.",
+  // The credentials under the two buttons. Four short ones at most.
+  proof: ["Cambridge PhD in graphene", "Royal Canadian Navy coatings", "3 of 3 grants won", "Co-founder, North Star"],
   email: "tobiasdeacon13@gmail.com",
+  // Where he is based, shown beside the address.
+  place: "Freiburg, Germany",
 
   // What people should get in touch about.
   contact: "Contact me about nanomaterials, sensors, strategic commercialization, and anything bionic or cybernetic.",
-  // Downloadable CV. Leave "" to hide the links to it.
-  cv: "assets/Tobias-Deacon-CV.pdf",
 
   // Only links with a real address are shown.
   links: [
@@ -33,23 +35,24 @@ window.SITE = {
     { id: "creative", label: "Creative Work", short: "Creative" },
   ],
 
-  // The three projects shown first, each with its strongest result.
+  // The three projects shown first, each with its strongest business result.
   highlights: [
-    { id: "biosensor", big: "1 month", small: "from funding to a working prototype" },
-    { id: "navy", big: "93%", small: "better than the benchmark in the corrosion test" },
-    { id: "north-star", big: "Lab to market", small: "AI agents that find a new material its buyers" },
+    { id: "biosensor", big: "$2M+", small: "raised for a virus sensor, with a prototype in one month" },
+    { id: "navy", big: "$1M", small: "next phase won, with a coating 93% better than the benchmark" },
+    { id: "north-star", big: "Lab to market", small: "AI agents that find a material its buyers" },
   ],
 
-  // Scientific work runs from the smallest thing to the largest. Every
-  // science project needs one of these ids as its "scale".
+  // Scientific work runs in this order: from the market down to the molecule,
+  // so the commercial work comes first. Every science project needs one of
+  // these ids as its "scale".
   scales: [
-    { id: "molecule", label: "Molecules", size: "nm" },
-    { id: "device", label: "Devices", size: "µm" },
-    { id: "coating", label: "Coatings", size: "under 1 mm" },
-    { id: "sample", label: "In the hand", size: "cm" },
-    { id: "part", label: "Parts and rigs", size: "up to 1 m" },
-    { id: "production", label: "Production", size: "tonnes" },
     { id: "market", label: "Out in the world", size: "people" },
+    { id: "production", label: "Production", size: "tonnes" },
+    { id: "part", label: "Parts and rigs", size: "up to 1 m" },
+    { id: "sample", label: "In the hand", size: "cm" },
+    { id: "coating", label: "Coatings", size: "under 1 mm" },
+    { id: "device", label: "Devices", size: "µm" },
+    { id: "molecule", label: "Molecules", size: "nm" },
   ],
 };
 
@@ -59,7 +62,9 @@ window.SITE = {
     category  – "science" (blue) or "creative" (purple)
     scale     – science only: an id from SITE.scales above
     kind, year – short labels
-    image     – card cover, 600 x 780 px (leave out for generated artwork)
+    tile      – [big, small]: the result inside its hexagon, e.g. ["93%", "better than the benchmark"]
+    image     – cover, 600 x 780 px (leave out for generated artwork)
+    crop      – which part of the cover the hexagon shows, e.g. "50% 30%" (optional)
     goal      – one sentence: what had to be solved
     role      – one or two sentences: what Toby was responsible for
     outcome   – one or two sentences: what came of it
@@ -68,6 +73,7 @@ window.SITE = {
     list      – [{ label, url }], shown as a compact list, e.g. songs
     media     – what the viewer shows, best three first (the rest sit behind "more").
                 Each item has a name (the button), an optional caption, and one of these shapes:
+                  { type: "play", play: "rust" }               a game from play/, also opens full screen
                   { type: "model", model: "cage" }             3D model, see models/science.js
                   { type: "chart", title, unit, series, bars }  graph, see charts.js
                   { type: "image", src, alt }
@@ -76,6 +82,7 @@ window.SITE = {
 
 const figure = (name, file, caption) => ({ type: "image", name, src: `assets/figures/${file}.webp`, alt: caption, caption });
 const model = (id, caption, name = "3D model", explode) => ({ type: "model", name, model: id, explode, caption });
+const play = (id, name, caption) => ({ type: "play", play: id, name, caption });
 const SCHEMATIC = "Schematic model, not to scale.";
 
 window.PROJECTS = [
@@ -84,6 +91,7 @@ window.PROJECTS = [
     id: "north-star",
     title: "AI agents for new materials",
     category: "science", scale: "market", kind: "North Star", year: "2025 to now",
+    tile: ["3 suites", "for sellers, founders and buyers"],
     image: "assets/covers/north-star.webp",
     goal: "Take a new material from its datasheet to the companies most likely to buy it.",
     role: "Co-founder of True North Material Innovations. I developed the agent that works out which products a material fits, and I lead go-to-market strategy, contracts and partnerships.",
@@ -98,6 +106,7 @@ window.PROJECTS = [
     id: "cage",
     title: "Molecular cages on graphene",
     category: "science", scale: "molecule", kind: "Cambridge PhD", year: "2016 to 2021",
+    tile: ["3.5 nm", "a film one cage thick"],
     image: "assets/covers/cage.webp",
     goal: "Graphene reacts to almost anything that touches it. Make it pick out one chosen molecule.",
     role: "PhD researcher at Cambridge. I made the molecular cages, built the graphene devices and measured them together.",
@@ -118,6 +127,7 @@ window.PROJECTS = [
     id: "devices",
     title: "Graphene devices from scratch",
     category: "science", scale: "device", kind: "Cambridge PhD", year: "2016 to 2021",
+    tile: ["120", "graphene transistors"],
     image: "assets/covers/hallbar.webp",
     goal: "Turn graphene into working chips and printed sensors, starting from bare copper.",
     role: "I grew the graphene, made the devices in the cleanroom, mixed the inks and printed the sensors.",
@@ -132,6 +142,7 @@ window.PROJECTS = [
     id: "biosensor",
     title: "Saliva sensor for COVID-19",
     category: "science", scale: "sample", kind: "Biosensor", year: "2020 to 2021",
+    tile: ["$2M+", "raised for a virus sensor"],
     image: "assets/covers/biosensor.webp",
     goal: "Find SARS-CoV-2 in saliva, without a nasal swab or a central laboratory.",
     role: "Lead Scientist at Graphene Leaders Canada. The project was my idea: I pitched it, designed the sensor and its ink, and led it to live-virus testing.",
@@ -139,6 +150,7 @@ window.PROJECTS = [
     stats: [["1 month", "from funding to a working prototype"], ["~10,000", "sensors printed at 96% yield"], ["$2M+", "private investment raised"]],
     links: [{ label: "Patent application", url: "https://patents.google.com/patent/WO2021253130A1/en" }],
     media: [
+      play("sensor", "Catch the virus", "An illustration. The real sensor was validated with live virus."),
       model("biosensor", SCHEMATIC),
       figure("How it works", "sensor-steps", "From saliva to a result. Curves are illustrative."),
       figure("Sensor design", "sensor-design", "Three printed electrodes on polyimide film."),
@@ -150,12 +162,14 @@ window.PROJECTS = [
     id: "navy",
     title: "Corrosion armour for naval ships",
     category: "science", scale: "coating", kind: "Coating", year: "2019 to 2021",
+    tile: ["93%", "better than the benchmark"],
     image: "assets/covers/navy.webp",
     goal: "Protect naval steel from seawater better than the benchmark coating.",
     role: "Lead Scientist at Graphene Leaders Canada on the Royal Canadian Navy contract. I set the strategy, made and tested coatings, and led three technicians.",
     outcome: "Graphene in an inorganic zinc coating won. An independent laboratory measured the corrosion results. We finished about 10% under budget and secured the $1M next phase.",
     stats: [["93%", "better than the benchmark in the corrosion test (ASTM G59)"], ["30%", "better wear resistance (ASTM D4060)"], ["84 to 1", "formulations narrowed to a winner"]],
     media: [
+      play("rust", "Beat the rust", "A game, not the lab test. There, the coating beat the benchmark by 93%."),
       model("navy", SCHEMATIC),
       figure("84 to 1", "navy-funnel", "How 84 formulations became one. Band widths are schematic."),
       figure("Why it works", "navy-why", "Graphene links the zinc particles, so more of the zinc protects the steel. A working explanation."),
@@ -167,6 +181,7 @@ window.PROJECTS = [
     id: "aerogel",
     title: "A reusable sponge for fuel spills",
     category: "science", scale: "sample", kind: "Graphene aerogel", year: "2022 to 2024",
+    tile: ["5.4×", "a standard pad, gram for gram"],
     image: "assets/covers/aerogel.webp",
     goal: "Replace single-use fuel-spill pads, which end up as hazardous waste.",
     role: "Technical lead through my consultancy, NanoRD. I planned the tests and did the bench work.",
@@ -186,6 +201,7 @@ window.PROJECTS = [
     id: "battery",
     title: "Keeping batteries cool",
     category: "science", scale: "coating", kind: "Thermal coating", year: "2022 to 2024",
+    tile: ["~40 °C", "where a rival hit ~70 °C"],
     image: "assets/covers/battery.webp",
     goal: "Stop one overheating battery cell from setting off its neighbours.",
     role: "Principal consultant to a Canadian battery start-up. I chose the material and directed the testing at a partner laboratory.",
@@ -202,6 +218,7 @@ window.PROJECTS = [
     id: "transistor",
     title: "A transistor that remembers",
     category: "science", scale: "device", kind: "Semiconductor", year: "2022 to 2024",
+    tile: ["£40,000", "UK grant won"],
     image: "assets/covers/gfet.webp",
     goal: "Build a graphene transistor that keeps its state with the power off.",
     role: "Technical lead and adviser to a UK semiconductor start-up: the concept, patents, grant and investor case.",
@@ -217,6 +234,7 @@ window.PROJECTS = [
     id: "scale-up",
     title: "Graphene by the tonne",
     category: "science", scale: "production", kind: "Scale-up", year: "2020 to 2021",
+    tile: ["2 to 3 t", "a year, up from 80 kg"],
     image: "assets/covers/exfoliation.webp",
     goal: "Break the 80 kg a year limit on making graphene.",
     role: "At Graphene Leaders Canada I found the process, compared suppliers, negotiated the deal and led the installation.",
@@ -232,11 +250,12 @@ window.PROJECTS = [
     id: "barrier",
     title: "A wall that chromium can't cross",
     category: "science", scale: "coating", kind: "Coating", year: "2021 to 2022",
+    tile: ["Zero", "chromium at the surface"],
     image: "assets/covers/barrier.webp",
     goal: "Stop chromium creeping out of furnace pipes and ruining their protective coating.",
     role: "Characterisation lead at Quantiam Technologies. I also wrote the heat-treatment procedures used for commercial products.",
     outcome: "A refractory-metal layer that chromium could not cross.",
-    stats: [["None", "chromium found at the coating surface"], ["~3 months", "in the field with almost no degradation"]],
+    stats: [["Zero", "chromium found at the coating surface"], ["~3 months", "in the field with almost no degradation"]],
     media: [
       model("barrier", SCHEMATIC),
       figure("Why it matters", "barrier-why", "Chromium (green) without and with the barrier. Schematic."),
@@ -248,6 +267,7 @@ window.PROJECTS = [
     id: "coking",
     title: "Turning furnace soot into gas",
     category: "science", scale: "coating", kind: "Catalytic coating", year: "2021 to 2022",
+    tile: ["Soot to gas", "confirmed by GC-MS"],
     image: "assets/covers/coking.webp",
     goal: "Stop carbon building up inside ethylene furnaces until they have to shut down.",
     role: "Project leader for testing at Quantiam Technologies. I built the furnace rig and measured the gases coming out.",
@@ -262,11 +282,13 @@ window.PROJECTS = [
     id: "self-healing",
     title: "Coatings that heal and endure",
     category: "science", scale: "coating", kind: "Two coatings", year: "2021 to 2022",
+    tile: ["~600 °C", "and it renews itself"],
     image: "assets/covers/wear.webp",
     goal: "Make coatings that last: one that repairs itself in heat, one that resists wear.",
     role: "At Quantiam Technologies I set the direction for the alumina coating and led development of the carbide one.",
     outcome: "An alumina coating that renews its own surface at around 600 °C, and a fine tungsten carbide coating that a client trialled in service.",
     media: [
+      play("heal", "Break it, it heals", "An illustration of the alumina coating. The real one works at around 600 °C."),
       model("wear", SCHEMATIC + " It shows the two coatings together. They were separate products."),
       figure("Self-healing", "alumina-heals", "Aluminium held in the coating moves up and reseals the surface. Schematic."),
       figure("Finer carbide", "carbide-fine", "Smaller particles wear more evenly. Schematic."),
@@ -276,12 +298,14 @@ window.PROJECTS = [
     id: "printed-steel",
     title: "3D-printed steel for aerospace",
     category: "science", scale: "part", kind: "Metal printing", year: "2023 to 2025",
+    tile: ["~20 cm", "printed steel cube"],
     image: "assets/covers/ded.webp",
     goal: "Print large steel parts for aerospace without the flaws that weaken them.",
     role: "Principal Investigator at SAIT in Calgary. I led the characterisation, from cutting and polishing to microscopy, tensile and fatigue tests.",
     outcome: "Better laser and gas settings cut oxidation, porosity and spatter, with significantly stronger parts and better fatigue behaviour.",
     stats: [["~20 cm", "printed steel cube, on the way to a 1 m part"]],
     media: [
+      play("print", "Print the part", "A simple picture of the process. It holds no settings from the project."),
       model("ded", SCHEMATIC, "3D model", 0.1),
       figure("The process", "ded-process", "Wire-laser deposition and the defects we targeted."),
       figure("Melt-pool model", "ded-melt-pool", "How speed and power change the melt pool. A textbook model, not the project's settings or data."),
@@ -293,6 +317,7 @@ window.PROJECTS = [
     id: "ageing-chamber",
     title: "A chamber that ages metal",
     category: "science", scale: "part", kind: "Test rig", year: "2023 to 2025",
+    tile: ["70 °C", "ageing chamber, still in use"],
     image: "assets/covers/chamber.webp",
     goal: "Find alloys that keep their strength in a clean-fuels process.",
     role: "Principal Investigator at SAIT. I designed and built a chamber that ages metal at up to 70 °C, then tested how its strength faded.",
@@ -303,6 +328,7 @@ window.PROJECTS = [
     id: "hemp",
     title: "Building with hemp",
     category: "science", scale: "sample", kind: "Composite", year: "2023 to 2025",
+    tile: ["Tested", "so engineers can simulate it"],
     image: "assets/covers/hemp.webp",
     goal: "Give engineers the numbers they need to design with a hemp-filled composite.",
     role: "Principal Investigator at SAIT. I led the heating and strength tests and modelled the part in AutoCAD.",
@@ -313,6 +339,7 @@ window.PROJECTS = [
     id: "copper-helix",
     title: "Wires wound from copper",
     category: "science", scale: "molecule", kind: "Advanced Materials", year: "2021",
+    tile: ["Published", "in Advanced Materials"],
     image: "assets/covers/helix.webp",
     goal: "Make copper-based polymer wires conduct better.",
     role: "Co-author.",
@@ -324,6 +351,7 @@ window.PROJECTS = [
     id: "grants",
     title: "Three grants out of three",
     category: "science", scale: "market", kind: "Research funding", year: "2023 to 2025",
+    tile: ["3 of 3", "grants won"],
     image: "assets/covers/grants.webp",
     goal: "Fund applied research that industry partners wanted done.",
     role: "Lead writer at SAIT. I agreed the scope with each partner, then wrote the proposal.",
@@ -335,6 +363,8 @@ window.PROJECTS = [
     id: "research-assistant",
     title: "A research assistant for 2D materials",
     category: "science", scale: "market", kind: "AI tools", year: "Since 2023",
+    tile: ["1,000+", "conversations with the assistant"],
+    image: "assets/covers/research-assistant.webp",
     goal: "Make the research on 2D materials quicker to search and read.",
     role: "I built a chat assistant for 2D materials, and agents that read the literature.",
     outcome: "Two working tools, built before North Star.",
@@ -344,6 +374,7 @@ window.PROJECTS = [
     id: "fullerene",
     title: "Molecules that build solar cells",
     category: "science", scale: "molecule", kind: "MChem dissertation", year: "2011 to 2015",
+    tile: ["2", "candidates stood out"],
     image: "assets/covers/fullerene.webp",
     goal: "Find carbon-ball molecules that arrange themselves inside a solar cell.",
     role: "Master's researcher at Manchester Metropolitan University. I modelled the candidates with DFT and semi-empirical methods.",
@@ -360,7 +391,8 @@ window.PROJECTS = [
     id: "default-alive",
     title: "Default Alive: Pre-Seed",
     category: "creative", kind: "Novel", year: "2026",
-    image: "assets/covers/novel.webp",
+    tile: ["4 editions", "English and German"],
+    image: "assets/covers/novel-tile.webp",
     goal: "Tell a coming-of-age story set on the Yorkshire coast.",
     role: "Author.",
     outcome: "Book One of the Default Alive series, published in English and German as an ebook and a paperback.",
@@ -370,23 +402,13 @@ window.PROJECTS = [
   {
     id: "cybomeld",
     title: "Cybomeld",
-    category: "creative", kind: "Music", year: "On Spotify",
+    category: "creative", kind: "Music", year: "2023 to now",
+    tile: ["9", "singles released"],
     image: "assets/covers/equaliser.webp",
-    goal: "Electronic music with a cybernetic streak.",
-    role: "This is my own music project.",
-    outcome: "Nine singles on Spotify.",
-    list: [
-      { label: "Take Me Higher", url: "https://open.spotify.com/track/75fnIvPDiRpn0dOFv3kEuU" },
-      { label: "You Saved Me", url: "https://open.spotify.com/track/1zuxlqDnsKGBJJ2473Hrz5" },
-      { label: "Am I Forever Dreaming?", url: "https://open.spotify.com/track/0NX29Jxxnm9clDEW5q3nYK" },
-      { label: "Gib Nicht Auf (Extended Version)", url: "https://open.spotify.com/track/6vpefcUuPIzjJ506V8N8fz" },
-      { label: "A Sentient Night", url: "https://open.spotify.com/track/6Ii8wbubx3CllMwG3YUlRv" },
-      { label: "Angels of Metal", url: "https://open.spotify.com/track/2w9uj07rZL3El07AiPLWRH" },
-      { label: "All I Need, Is You By Me", url: "https://open.spotify.com/track/75DoPzVjYXGAs6JAZ01mBU" },
-      { label: "Progressive Overload", url: "https://open.spotify.com/track/3CAyNg8RiFdSKyCdAqJi9F" },
-      { label: "Cybernetically Augmented Biological Artificial Lifeform ONLINE", url: "https://open.spotify.com/track/25HlegrP3pylcJD4Jg80Hq" },
-    ],
-    links: [{ label: "Cybomeld on Spotify", url: "https://open.spotify.com/artist/5UkrHV3AQoxyNnFTDEfrlH" }],
+    goal: "Make electronic music about people and machines growing together.",
+    role: "Producer. Cybomeld is my own music project.",
+    outcome: "Nine singles on Spotify, Apple Music, YouTube Music, Deezer, Audiomack and SoundCloud. New: Lose Control, drum and bass you can play along with.",
+    links: [{ label: "Open the Cybomeld page", url: "cybomeld/", main: true }],
     media: [
       model("equaliser", "A circular equaliser. Pull it apart ring by ring.", "3D model", 0.12),
       { type: "embed", name: "Listen", src: "https://open.spotify.com/embed/artist/5UkrHV3AQoxyNnFTDEfrlH", caption: "Player from Spotify. It loads only when you open this tab." },
@@ -396,6 +418,7 @@ window.PROJECTS = [
     id: "breakdowns",
     title: "Machines, pulled apart in 3D",
     category: "creative", kind: "Film series", year: "2026",
+    tile: ["50+", "machines modelled and filmed"],
     image: "assets/covers/jet-engine.webp",
     goal: "Show how everyday machines work by taking them apart in 3D.",
     role: "Creator. Every model is written in code, part by part, as a generic design rather than any one brand's product.",
@@ -403,6 +426,7 @@ window.PROJECTS = [
     stats: [["50+", "machines modelled and filmed"]],
     links: [{ label: "@breakdowninventions on Instagram", url: "https://www.instagram.com/breakdowninventions/" }],
     media: [
+      play("xray", "X-ray", "Three of the machines, seen from the inside."),
       model("jet-engine", "A jet engine in eight parts.", "Jet engine", 0.45),
       model("car-engine", "A four-cylinder engine in ten parts.", "Car engine", 0.6),
       { type: "video", name: "Film", src: "assets/films/earbuds.mp4", poster: "assets/films/earbuds.webp", caption: "What's inside a wireless earbud? 1 min 8 s." },
@@ -415,6 +439,7 @@ window.PROJECTS = [
     id: "eight-bit",
     title: "How materials work, in 8-bit",
     category: "creative", kind: "Film series", year: "2026",
+    tile: ["50+", "8-bit films made"],
     image: "assets/covers/touchscreens.webp",
     goal: "Explain materials science like an old video game, in under a minute.",
     role: "Creator.",
@@ -430,6 +455,7 @@ window.PROJECTS = [
     id: "german",
     title: "German, one card at a time",
     category: "creative", kind: "Film series", year: "2026",
+    tile: ["50+", "lessons made"],
     image: "assets/covers/german.webp",
     goal: "Teach German one small card at a time.",
     role: "Creator.",
@@ -442,6 +468,7 @@ window.PROJECTS = [
     id: "sales-plates",
     title: "The honest sales manual",
     category: "creative", kind: "Film series", year: "2026",
+    tile: ["Honest", "selling, with the research behind it"],
     image: "assets/covers/sales.webp",
     goal: "Teach honest selling, with the research behind each technique.",
     role: "Creator.",
@@ -453,6 +480,7 @@ window.PROJECTS = [
     id: "tactics",
     title: "Every move has a name",
     category: "creative", kind: "Film series", year: "2026",
+    tile: ["Every move", "gets a name"],
     image: "assets/covers/archery.webp",
     goal: "Give every strategic move a name people remember.",
     role: "Creator.",
@@ -464,6 +492,7 @@ window.PROJECTS = [
     id: "one-line",
     title: "One line, one idea",
     category: "creative", kind: "Film series", year: "2026",
+    tile: ["One line", "for each idea"],
     image: "assets/covers/brain.webp",
     goal: "Explain the science of habits and growth as simply as possible.",
     role: "Creator.",

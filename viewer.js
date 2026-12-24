@@ -2,6 +2,7 @@
    Drag to turn, slide to pull the model apart, tap a part name to pick it out. */
 import * as THREE from "three";
 import * as science from "./models/science.js";
+import { studio, studioReady } from "./fx/kit3.js";
 
 // Machines from the Object Breakdowns films, plus the science schematics.
 const MACHINES = {
@@ -19,22 +20,6 @@ async function getModel(id) {
   const parts = (await m.load()).parts;
   const n = parts.length;
   return { ...m, parts: parts.map((p, i) => ({ ...p, home: m.stack ? [0, 0, p.z] : [0, 0, 0], explode: p.explode || [0, 0, (n / 2 - 0.5 - i) * m.stack] })) };
-}
-
-function studio() { // softboxes for clean highlights, with the site's blue and purple in the rims
-  const s = new THREE.Scene();
-  s.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x46527e, side: THREE.BackSide })));
-  const strip = (w, h, power, pos, hex) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(power), side: THREE.DoubleSide }));
-    m.position.set(...pos);
-    if (pos[0] === 0 && pos[2] === 0) m.rotation.x = Math.PI / 2; else m.lookAt(0, 0, 0);
-    s.add(m);
-  };
-  strip(5, 1.6, 7, [0, 4.8, 0], 0xffffff);
-  strip(1.2, 6, 5, [-4.8, 0.6, 1.6], 0x9fb8ff);
-  strip(1.2, 6, 5, [4.8, 0.6, -1.6], 0xd0a0ff);
-  strip(5, 2, 2.2, [0, -0.6, 4.8], 0xffffff);
-  return s;
 }
 
 function fade(obj, k) {
@@ -64,8 +49,8 @@ export async function mountModel(host, id, { explode = 0, still = false } = {}) 
   canvas.tabIndex = 0;
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(studio(), 0.04).texture;
+  scene.environment = studio(renderer, { room: 0x46527e, left: 0x9fb8ff, right: 0xd0a0ff, k: [7, 5, 5, 3] }); // soft boxes for clean highlights, with the site's blue and purple in the rims
+  await studioReady;
   scene.environmentIntensity = 0.85;
   const light = (hex, k, x, y, z) => { const l = new THREE.DirectionalLight(hex, k); l.position.set(x, y, z); scene.add(l); };
   light(0xffffff, 2.2, -3, 6, 5); light(0xb06bff, 2.4, 5, 2, -4); light(0x4a83ff, 1.6, -5, -1, -2);
@@ -141,7 +126,7 @@ export async function mountModel(host, id, { explode = 0, still = false } = {}) 
     });
     host.after(ui);
     raf = requestAnimationFrame(tick);
-    return { dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); ui.remove(); canvas.remove(); scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss(); } };
+    return { dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); ui.remove(); canvas.remove(); scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => m.dispose()); }); scene.environment.dispose(); renderer.dispose(); renderer.forceContextLoss(); } };
   }
   return { dispose() {} };
 }

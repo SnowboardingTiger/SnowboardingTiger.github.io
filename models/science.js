@@ -363,3 +363,6 @@ function eqRing(n, r, w, h, hex, seed) {
   }
   return g;
 }
+
+// The showcases use these helpers directly.
+export { balls, sticks, bonds, lattice, graphene, c60, antibody, virus, flake, sheetMat, metal, clear, C };

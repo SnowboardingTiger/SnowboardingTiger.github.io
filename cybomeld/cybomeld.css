@@ -1,0 +1,29 @@
+/* The Cybomeld page. Everything it shares with the main page is in ../styles.css */
+.stage { min-height: 100svh; flex-direction: column; align-items: stretch; justify-content: flex-end; }
+.stage .still { object-position: 50% 0; }
+.stage .music-text { padding-bottom: 0; } .stage .music-text::before { inset: -90px -200px -160px -110px; }
+.stage h1 { font: 700 clamp(58px, min(12.6vw, 23svh), 220px)/.86 var(--display); letter-spacing: -.035em; text-transform: uppercase; padding-right: .06em; width: max-content; max-width: 100%; background: linear-gradient(90deg, #4a83ff, #8a5cff 40%, #c44bff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 20px rgba(5, 8, 22, .9)); }
+.stage .music-text > p { font-size: clamp(20px, 1.9vw, 28px); font-weight: 500; margin-top: 18px; text-wrap: balance; }
+.stage .scene::after { background: linear-gradient(var(--bg), transparent 16%, transparent 52%, rgba(5, 8, 22, .86) 84%, var(--bg)); }
+
+.deck { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 2vw, 30px); padding: clamp(22px, 4svh, 40px) var(--pad) 0; }
+.play { width: 116px; height: 134px; border: 0; clip-path: var(--hex); background: var(--sun); color: #120c00; font: 600 21px/1 var(--display); cursor: pointer; transition: background .2s, transform .2s; } .play:hover { background: #ffdc83; transform: scale(1.04); } .play:focus-visible { outline: 0; background: #fff; }
+.now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 17px; color: var(--soft); } .now b { font: 600 clamp(22px, 2vw, 30px)/1.1 var(--display); color: var(--fg); } .clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+.wave { --at: 0%; position: relative; height: clamp(54px, 8.4svh, 84px); margin: 10px 0 0; } .wave > div { position: absolute; inset: 0; } .wave svg { width: 100%; height: 100%; display: block; } .rest { fill: rgba(170, 182, 255, .62); } .done { fill: var(--sun); clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.wave::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: var(--at); width: 2px; margin-left: -1px; background: var(--sun); }
+.wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .wave:has(input:focus-visible) { outline: 2px solid var(--sun); outline-offset: 6px; border-radius: 4px; }
+.marks { position: relative; height: 44px; } .marks button { position: absolute; top: 0; height: 44px; padding: 0 8px 0 0; margin-left: -5px; border: 0; background: none; color: var(--fg); font-size: 16px; white-space: nowrap; cursor: pointer; } .marks button::before { content: ""; display: inline-block; width: 10px; height: 11.5px; margin-right: 7px; background: var(--sun); clip-path: var(--hex); } .marks button:hover { color: var(--sun); }
+.hint { position: relative; padding: 4px var(--pad) clamp(18px, 3svh, 30px); color: var(--soft); font-size: 17px; }
+
+.songs { padding: clamp(60px, 11svh, 120px) var(--pad) 30px; text-align: center; } .songs .help { margin: 14px auto 0; text-wrap: balance; } .songs .cats { flex-wrap: wrap; justify-content: center; margin: 26px 0 44px; }
+.cybomeld .part { font: 600 clamp(20px, 1.8vw, 26px)/1.1 var(--display); text-transform: uppercase; border: 0; padding: 0; margin: clamp(56px, 9svh, 90px) 0 20px; } .cybomeld .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; } .songs .links { justify-content: center; }
+.about { padding: clamp(60px, 11svh, 120px) var(--pad) clamp(80px, 14svh, 140px); } .about .statement { max-width: 27em; font: 600 clamp(23px, 2.5vw, 38px)/1.24 var(--display); letter-spacing: -.01em; text-wrap: pretty; } .about .part { margin-top: 48px; }
+.cybomeld .num small { white-space: pre-line; }
+.mini { position: fixed; z-index: 30; right: var(--pad); bottom: 20px; box-shadow: 0 8px 34px rgba(0, 0, 0, .6); }
+
+@media (max-width: 899px) { .stage h1 { font-size: min(16.6vw, 23svh); } }
+@media (max-width: 700px) {
+  .play { width: 92px; height: 106px; font-size: 18px; } .deck { gap: 14px; } .now span:not(.clock) { order: 3; width: 100%; font-size: 16px; } .marks button { font-size: 15px; }
+  .marks button:nth-child(2) { display: none; } /* no room between the two drops */
+}
+@media (max-width: 560px) { .cybomeld .brand { max-width: none; } .cybomeld .cats button { min-height: 44px; padding: 0 15px; font-size: 16px; } }

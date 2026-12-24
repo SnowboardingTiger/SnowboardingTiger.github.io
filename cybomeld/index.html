@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cybomeld | Drum and bass, chillstep</title>
+  <meta name="description" content="Cybomeld is the electronic music of Toby: drum and bass and chillstep about people and machines. Play Lose Control and hear every song.">
+  <meta name="theme-color" content="#050816">
+  <link rel="canonical" href="https://snowboardingtiger.github.io/cybomeld/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://snowboardingtiger.github.io/cybomeld/">
+  <meta property="og:title" content="Cybomeld">
+  <meta property="og:description" content="Merge with the music, transcend the boundaries.">
+  <meta property="og:image" content="https://snowboardingtiger.github.io/assets/link-preview-cybomeld.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cybomeld: a field of glowing blue and purple hexagons">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@600;700&family=Outfit:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="cybomeld.css">
+</head>
+<body class="cybomeld">
+  <a class="skip" href="#songs">Skip to the songs</a>
+  <header class="topbar">
+    <a class="brand" href="../">← Portfolio of Toby</a>
+    <nav class="nav"><a class="pick" href="#songs">All songs</a></nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. Lose Control: the lattice moves to it (../fx/lattice.js, player.js) -->
+    <section class="music stage" id="stage" aria-labelledby="name">
+      <div class="scene"><picture><source media="(max-aspect-ratio: 23/20), (max-width: 899px)" srcset="../assets/stills/cybomeld-tall.webp"><img class="still" src="../assets/stills/cybomeld.webp" alt=""></picture><canvas id="lattice" aria-hidden="true"></canvas></div>
+      <div class="music-text">
+        <h1 id="name">Cybomeld</h1>
+        <p>Merge with the music, transcend the boundaries.</p>
+      </div>
+      <div class="deck">
+        <button class="play" id="song" type="button">Play</button>
+        <div class="track">
+          <p class="now"><b id="now-title"></b> <span id="now-kind"></span> <span class="clock" id="clock"></span></p>
+          <div class="wave" id="wave"><input id="seek" type="range" min="0" step="5" value="0" aria-label="Position in the song"></div>
+          <div class="marks" id="marks"></div>
+        </div>
+      </div>
+      <p class="hint" id="hint">Tap the hexagons to play along.</p>
+    </section>
+
+    <!-- 2. every song, on the platform the visitor uses (songs.js) -->
+    <section class="songs" id="songs" aria-labelledby="songs-title">
+      <h2 class="title" id="songs-title">All songs</h2>
+      <p class="help">Choose where you listen. Each cover opens the song there.</p>
+      <div class="cats" id="platforms" role="group" aria-label="Where you listen"></div>
+      <div class="comb wall" id="covers"></div>
+      <h3 class="part">Only on SoundCloud</h3>
+      <div class="links" id="extra"></div>
+    </section>
+
+    <section class="about" aria-label="About Cybomeld">
+      <p class="statement">My electronic music, with a focus on drum and bass and chillstep. The theme is transhumanism and augmentation, especially bionics and cybernetics, for the good of the human race.</p>
+      <h3 class="part">Follow Cybomeld</h3>
+      <div class="links" id="follow"></div>
+    </section>
+  </main>
+
+  <button class="btn btn-main mini" id="mini" type="button" hidden>Pause Lose Control</button>
+
+  <script type="importmap">{ "imports": { "three": "../vendor/three.min.js" } }</script>
+  <script src="songs.js"></script>
+  <script src="../hexagons.js"></script>
+  <script src="page.js"></script>
+</body>
+</html>
