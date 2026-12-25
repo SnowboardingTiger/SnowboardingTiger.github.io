@@ -103,7 +103,7 @@
   function clearView() {
     turn++;
     if (model) { model.dispose(); model = null; }
-    view.innerHTML = ""; view.className = "view";
+    view.innerHTML = ""; view.className = "view"; view.removeAttribute("tabindex");
   }
   function showMedia(m) {
     clearView();
@@ -124,11 +124,13 @@
       const v = document.createElement("video");
       v.src = m.src; v.poster = m.poster || ""; v.controls = true; v.playsInline = true; v.preload = "none";
       view.append(v);
-    } else if (m.type === "embed") {
-      const f = document.createElement("iframe");
-      f.src = m.src; f.title = m.name + ": " + $("#detail-title").textContent;
-      f.allow = "encrypted-media; clipboard-write; fullscreen"; f.referrerPolicy = "strict-origin-when-cross-origin";
-      view.append(f);
+    } else if (m.type === "embed") { // an outside player: first what that company receives, then a tap loads it. privacy/ says the same
+      const ask = node("div", "ask"), more = node("a", "", "Privacy"); more.href = "privacy/";
+      ask.append(node("p", "", `This player comes from ${m.from}. Once you load it, ${m.from} and its service providers receive your IP address and may store cookies.`), button("btn btn-main", "Load the player", () => {
+        const f = node("iframe"); f.src = m.src; f.title = `${m.name}: ${$("#detail-title").textContent}`;
+        f.allow = "encrypted-media; clipboard-write; fullscreen"; f.referrerPolicy = "strict-origin-when-cross-origin";
+        view.tabIndex = -1; ask.replaceWith(f); view.focus({ preventScroll: true }); // around the player, not in it: there Escape would belong to that company. Tab leads in
+      }), more); view.append(ask);
     } else if (m.type === "play") { // on a big screen it runs right here, on a phone it opens full screen
       const here = webgl && fine && innerWidth > 899, img = node("img"), open = node("button", "btn btn-main", here ? "Full screen" : "Play");
       img.src = `assets/stills/${m.play}.webp`; img.alt = ""; view.append(img);

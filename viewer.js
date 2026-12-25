@@ -1,6 +1,6 @@
 /* 3D model viewer. Loaded only when a project with a model is opened.
    Drag to turn, slide to pull the model apart, tap a part name to pick it out. */
-import * as THREE from "three";
+import * as THREE from "./vendor/three.min.js";
 import * as science from "./models/science.js";
 import { studio, studioReady } from "./fx/kit3.js";
 

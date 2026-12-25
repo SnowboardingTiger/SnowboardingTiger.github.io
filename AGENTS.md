@@ -13,7 +13,7 @@ The page, from top to bottom:
 6. **Music**: a field of hexagons that moves to his song, with a link to the Cybomeld page.
 7. **Contact**.
 
-`/cybomeld/` is the page for his music.
+`/cybomeld/` is the page for his music. `/privacy/` is the privacy page, and `/imprint/` is reserved for the imprint. His app Macht links to both, so these two addresses must not change.
 
 Plain HTML, CSS and JavaScript, with no build step and no package.json. The only library is Three.js, used for real 3D.
 A push to `main` goes live within about a minute. **Ask the owner before every push.**
@@ -26,6 +26,7 @@ A push to `main` goes live within about a minute. **Ask the owner before every p
 | `experience.js` | Every job, with its goal, work and impact. Also papers, patents and skills | **The career** |
 | `cybomeld/songs.js` | Every song and its address on each platform | **New songs** |
 | `index.html`, `cybomeld/index.html` | Page structure | New sections only |
+| `privacy/index.html` | Privacy page, German first, then English | When the site stores or loads something new (see Privacy) |
 | `styles.css`, `cybomeld/cybomeld.css` | All styling; colours and fonts are variables at the top of `styles.css` | Visual changes |
 | `main.js`, `cybomeld/page.js` | Build the pages from the files above | Behaviour changes only |
 | `hexagons.js` | The hexagon tiles and the honeycomb they sit in, used by both pages | Rarely |
@@ -33,10 +34,11 @@ A push to `main` goes live within about a minute. **Ask the owner before every p
 | `viewer.js`, `models/*.js` | The 3D models on the project pages: turn, pull apart, pick out parts | Adding or fixing a model |
 | `fx/portrait.js`, `fx/dive.js`, `fx/lattice.js` | The three moving scenes. `ship.js` and `printer.js` are parts of the dive | Changing a scene |
 | `fx/kit.js`, `fx/kit3.js` | Shared engine: drawing loop, pointer, shaders, liquid, light | Rarely |
-| `play/*.html` | Five small games: `xray`, `heal`, `rust`, `sensor`, `print` | Changing a game |
+| `play/*.html`, `play/*.js` | Five small games, each a page and its script: `xray`, `heal`, `rust`, `sensor`, `print` | Changing a game |
 | `cybomeld/player.js`, `lose-control.mp3` | Plays the song and lets the lattice hear it | A new song on top |
 | `assets/stills` | A picture of every scene, shown while it loads or when it cannot run | After changing a scene |
 | `assets/covers`, `figures`, `films` | Project covers, figures, sample films | Images and films |
+| `assets/fonts` | The two fonts, their licences and `fonts.css`. Every page loads them from here, never from Google | Never |
 | `assets/favicon.svg`, `link-preview*.jpg` | Tab icon and the pictures shown when a link is shared | Branding |
 | `vendor/three.min.js` | Three.js r181 (MIT licence), bundled | Never |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are | Never |
@@ -50,7 +52,7 @@ Copy an existing object in `window.PROJECTS`. The comment above the list explain
 - `tile` is what shows inside its hexagon: a result of a few characters and what it means, such as `["93%", "better than the benchmark"]`.
 - `SITE.highlights` picks the three projects shown first. Lead with business results, such as money raised or work won.
 - `id` gives the project a direct link: `https://snowboardingtiger.github.io/#aerogel`. Opening a project adds a step to the browser's history, so Back closes it.
-- `media` is what the viewer shows, in order. The first item opens first, and only the first three show before "more", so put the best three first. If the first item is an outside player (`embed`), it must load only on a click.
+- `media` is what the viewer shows, in order. The first item opens first, and only the first three show before "more", so put the best three first. An outside player (`embed`, with `from`: whose it is) first says what that company receives and loads only after a tap.
 
 ```js
 media: [
@@ -89,22 +91,31 @@ Copy a block to the top of `songs`, save the cover in `cybomeld/covers` (600 x 6
 - Only what is on screen draws (`when` in `run()`), and the picture gets coarser by itself on a slow computer.
 - Shaders compile in the background. Before the first frame always wait for `k.settled()`, and for `renderer.compileAsync()` with Three.js, or the page freezes for a second or two.
 - In a shader never raise a number to a power if it can be negative. One bad pixel spreads into black squares through the glow.
-- **New game:** copy one from `play/`, add its name and hint to `LIST` in `fx/kit.js`, and give a project `{ type: "play", play: "<id>" }`. The site opens games in a frame that is made new each time. Changing the address of an existing frame would add a step to the browser's history.
+- **New game:** copy a page and its script from `play/`, add its name and hint to `LIST` in `fx/kit.js`, and give a project `{ type: "play", play: "<id>" }`. The site opens games in a frame that is made new each time. Changing the address of an existing frame would add a step to the browser's history.
 - **New 3D model:** add an export to `models/science.js`. Each part has a name, a one-sentence `why`, an `explode` direction and a `build()` function that returns a Three.js object in its assembled position. The camera frames it automatically. Then use its export name as `model:` in `projects.js`.
 - After changing a scene, replace its picture in `assets/stills`. For the dive and the Cybomeld page that is 1600 x 1000 px, and 780 x 1560 px (`-tall`) for narrow screens. For the portrait it is 2200 x 1000 px with the face 73.2% from the left, and 1600 x 1000 px (`-tall`) with the face in the middle, so that the still picture and the moving one lie exactly on top of each other.
+
+## Privacy
+
+What `privacy/index.html` says has to stay true, in German and in English:
+
+- **No scripts from other companies.** Macht runs at the same address (`/macht`), so a script on this site could read what people keep in that app. The `Content-Security-Policy` line at the top of every page blocks foreign scripts, scripts written into a page, and sending anything to another server. Every new page needs the same line right after `charset`, and its scripts in files.
+- **Nothing comes from other servers**, not even fonts, except the Spotify player, and that only after a tap on "Load the player".
+- **Nothing is stored**, except `listen` in the browser: the music service a visitor chose on the Cybomeld page.
+- To change any of this, ask the owner, then change the text and its date first. The words also live in the Macht project (`legal/privacy.md`, `legal/imprint.md`), so change them there too.
 
 ## Rules
 
 1. **Facts only.** Use only what the owner has supplied or what is in his own records. Never invent or round up results. Keep "about" where a number is approximate.
 2. **Keep the labels honest.** Models, simulations, games and illustrative curves must say so. Do not remove those captions.
 3. **Say exactly what he did.** Work that a partner lab carried out was "planned and directed". ISO 13485 is practical experience, not a certificate.
-4. **Confidentiality.** Do not name anonymised clients. Do not add process settings, compositions, UK patent application numbers or unpublished patent content. No phone number and no date of birth.
+4. **Confidentiality.** Do not name anonymised clients. Do not add process settings, compositions, UK patent application numbers or unpublished patent content. No phone number, street address or date of birth: what the imprint shows is the owner's decision.
 5. Keep the site about his work. No filler such as copyright lines, "built with" credits or counters.
 6. No new libraries, trackers, analytics or build step without the owner's approval.
 7. Keep the look, with one job per colour: electric blue `#2f6bff` for science, neon purple `#b026ff` for creative work, sun yellow `#ffc83d` for whatever is selected, for results and for the main button. Fonts are Tektur (headlines) and Outfit (everything else). Two-series graphs use blue and amber, because blue and purple look alike to some colour-blind readers.
 8. Keep text short and plain, with numbers as digits. Card titles should be about 35 characters or fewer.
 9. Sound starts only after a press on Play. Keep it soft: no ripping, crackling or tearing noises.
-10. Test at 1440, 669 and 390 px wide, with "reduce motion" on, and with no console errors, before asking to publish.
+10. Test at 1440, 669 and 390 px wide, with "reduce motion" on, and with no console errors, before asking to publish. Anything the Content-Security-Policy blocks shows up as a console error.
 
 ## Testing locally
 

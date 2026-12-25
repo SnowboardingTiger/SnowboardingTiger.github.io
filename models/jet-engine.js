@@ -1,5 +1,5 @@
 // A generic high-bypass turbofan. Axis along x, intake at +x. y up. Units ~ 1 m.
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { mat } from "./kit.js";
 
 function mesh(geo, m, x = 0, y = 0, z = 0) {

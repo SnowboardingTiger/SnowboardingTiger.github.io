@@ -1,5 +1,5 @@
 // Geometry and material helpers shared by the 3D models (from the Object Breakdowns kit).
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 
 // Seeded PRNG (mulberry32) for any random-looking detail.
 export function rng(seed) {

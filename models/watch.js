@@ -1,6 +1,6 @@
 // A generic hand-wound mechanical watch, lying face up. y up. Units ~ 1 cm.
 // Wheels sit in the x-z plane; positions are schematic, not a copy of any real calibre.
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { mat } from "./kit.js";
 
 function mesh(geo, m, x = 0, y = 0, z = 0) {

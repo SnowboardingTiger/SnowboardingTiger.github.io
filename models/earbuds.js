@@ -1,7 +1,7 @@
 // A generic stemmed wireless earbud. Local frame: z = towards the ear canal (stack axis),
 // y = down the stem. Units ~ 1 cm. (Rounded rects always keep r < w/2: a full-circle
 // rounded rect has zero-length sides and hangs getSpacedPoints.)
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { slab, mat, rng } from "./kit.js";
 
 function mesh(geo, m, x = 0, y = 0, z = 0) {

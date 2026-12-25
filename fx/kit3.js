@@ -1,5 +1,5 @@
 /* Three.js helpers for everything that uses real 3D scenes. */
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { glkit, grainData } from "./kit.js";
 
 /** The noise picture for GRAIN, as a Three.js uniform. */

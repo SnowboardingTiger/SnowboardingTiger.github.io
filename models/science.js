@@ -4,7 +4,7 @@
 // Each model is { parts: [...], az, el }. A part is
 //   { id, name, why, explode: [x, y, z], build() -> THREE.Object3D }
 // built in its assembled position; `explode` is where it moves when pulled apart.
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { mat, rng, slab } from "./kit.js";
 
 /* ---------- helpers ---------- */

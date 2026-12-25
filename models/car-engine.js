@@ -1,5 +1,5 @@
 // A generic inline-four petrol engine. y up, x along the crankshaft, z across. Units ~ 10 cm.
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { mat } from "./kit.js";
 
 function mesh(geo, m, x = 0, y = 0, z = 0) {

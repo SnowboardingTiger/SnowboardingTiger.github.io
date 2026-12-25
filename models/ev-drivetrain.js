@@ -1,6 +1,6 @@
 // A generic electric car drivetrain: floor battery + rear drive unit. y up, x = forward,
 // z = across the car. Units ~ 50 cm. Rounded rects keep r < w/2.
-import * as THREE from "three";
+import * as THREE from "../vendor/three.min.js";
 import { slab, mat } from "./kit.js";
 
 function mesh(geo, m, x = 0, y = 0, z = 0) {

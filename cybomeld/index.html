@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- no scripts from other companies, see AGENTS.md -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self' https://open.spotify.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cybomeld | Drum and bass, chillstep</title>
   <meta name="description" content="Cybomeld is the electronic music of Toby: drum and bass and chillstep about people and machines. Play Lose Control and hear every song.">
@@ -19,9 +21,9 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@600;700&family=Outfit:wght@400;500;600&display=swap">
+  <link rel="preload" href="../assets/fonts/tektur.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="cybomeld.css">
 </head>
@@ -67,10 +69,10 @@
       <div class="links" id="follow"></div>
     </section>
   </main>
+  <footer class="fine"><a href="../privacy/">Privacy</a></footer>
 
   <button class="btn btn-main mini" id="mini" type="button" hidden>Pause Lose Control</button>
 
-  <script type="importmap">{ "imports": { "three": "../vendor/three.min.js" } }</script>
   <script src="songs.js"></script>
   <script src="../hexagons.js"></script>
   <script src="page.js"></script>

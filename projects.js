@@ -78,7 +78,7 @@ window.SITE = {
                   { type: "chart", title, unit, series, bars }  graph, see charts.js
                   { type: "image", src, alt }
                   { type: "video", src, poster }
-                  { type: "embed", src }                       outside player; loads only when opened */
+                  { type: "embed", src, from }                 outside player from that company; asks before it loads */
 
 const figure = (name, file, caption) => ({ type: "image", name, src: `assets/figures/${file}.webp`, alt: caption, caption });
 const model = (id, caption, name = "3D model", explode) => ({ type: "model", name, model: id, explode, caption });
@@ -411,7 +411,7 @@ window.PROJECTS = [
     links: [{ label: "Open the Cybomeld page", url: "cybomeld/", main: true }],
     media: [
       model("equaliser", "A circular equaliser. Pull it apart ring by ring.", "3D model", 0.12),
-      { type: "embed", name: "Listen", src: "https://open.spotify.com/embed/artist/5UkrHV3AQoxyNnFTDEfrlH", caption: "Player from Spotify. It loads only when you open this tab." },
+      { type: "embed", name: "Listen", from: "Spotify", src: "https://open.spotify.com/embed/artist/5UkrHV3AQoxyNnFTDEfrlH" },
     ],
   },
   {
